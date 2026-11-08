@@ -12,7 +12,6 @@ const { site } = await import(`../../src/config/site.ts`);
 
 const t = ui[lang];
 const langAttr = LANGUAGES[lang]?.hreflang || lang; // zh → zh-CN
-const tour = Object.fromEntries(t.tour.stops.filter(x => x.visual).map(x => [x.visual, x.title]));
 
 const read = p => fs.readFileSync(p, 'utf8');
 const fragDir = path.join(promo, lang === 'zh' ? 'ui-zh' : 'ui');
@@ -26,8 +25,9 @@ const distCss = read(path.join(distCssDir, cssFile));
 const promoCss = read(path.join(promo, 'src', 'promo.css'));
 const promoJs = read(path.join(promo, 'src', 'promo.js'));
 
-/* PV copy — composed from dict facts; hook line/sub are the only
-   hand-authored strings (anchored to the same demo numbers as the site). */
+/* PV copy — composed from dict facts; hook line/sub and the calc caption are
+   the only hand-authored strings (anchored to the same demo numbers as the
+   site / the release notes' factual feature descriptions). */
 const S = {
   en: {
     hookTyped: `${site.sourceCount} agents · 432 sessions · last 30 days`,
@@ -38,6 +38,9 @@ const S = {
     trayCapSub: t.tray.subtitle,
     ctaFoot: t.outro.title,
     clock: 'Wed 7:42 PM',
+    calcTitle: 'Price calculator',
+    calcSub: 'Token counts in, cost out — or paste models.dev data directly.',
+    canvasKicker: 'Canvas',
   },
   zh: {
     hookTyped: `${site.sourceCount} 个数据源 · 432 个会话 · 最近 30 天`,
@@ -48,10 +51,24 @@ const S = {
     trayCapSub: t.tray.subtitle,
     ctaFoot: t.outro.title,
     clock: '周三 19:42',
+    calcTitle: '定价计算器',
+    calcSub: '填 token 量与单价就算成本，也可以直接粘贴 models.dev 数据。',
+    canvasKicker: '画板',
   },
 }[lang];
 S.ctaTag = t.footer.tagline;
-S.montage = ['time', 'models', 'agents', 'cost'].map(n => tour[n]);
+
+// v0.5.0 feature renders exported from the app's headless suite
+// (tokenmetry tests PromoShotsTests → promo/out/pv/).
+const pvAsset = name => `../out/pv/${name}-${lang}.png`;
+const POSTERS = [
+  ['rhythm', 'p-rhythm'],
+  ['milestone', 'p-milestone'],
+  ['heatmap', 'p-heatmap'],
+  ['overview', 'p-overview'],
+  ['tray', 'p-tray'],
+];
+const CANVASES = ['nord', 'dracula', 'solarized', 'gruvbox'];
 
 // brand mark svg (geometry from src/components/Logo.astro / app-icon.svg)
 const bmark = (cls, px) => `
@@ -72,12 +89,12 @@ const bmark = (cls, px) => `
 
 const cap = (t2, s = '') => `<div class="cap"><div class="t">${t2}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
 /* Window replicas carry their own titles inside the UI — no external
-   captions there. Only tray gets external copy (split composition). */
+   captions there. Only tray and calc get external copy (split composition). */
 
-const montage = S.montage.map((title, i) => `
-    <section class="scene" data-scene="${['time', 'models', 'agents', 'cost'][i]}">
-      <div class="slot slot-montage slot-${['time', 'models', 'agents', 'cost'][i]}">${frag(['time', 'models', 'agents', 'cost'][i])}</div>
-    </section>`).join('');
+const posterCards = POSTERS.map(([style, cls]) =>
+  `      <div class="pcard ${cls}"><img src="${pvAsset(`poster-${style}`)}" alt=""></div>`).join('\n');
+const themeImgs = CANVASES.map(id =>
+  `      <img class="tcanvas" data-palette="${id}" src="${pvAsset(`theme-${id}`)}" alt="">`).join('\n');
 
 const page = `<!doctype html>
 <html lang="${langAttr}" data-theme="dark">
@@ -110,10 +127,25 @@ const page = `<!doctype html>
       <div class="slot slot-overview">${frag('overview')}</div>
     </section>
 
-    ${montage}
+    <section class="scene" data-scene="posters">
+      <div class="poster-stage">
+${posterCards}
+      </div>
+    </section>
 
-    <section class="scene" data-scene="sources">
-      <div class="slot-sources">${frag('sources')}</div>
+    <section class="scene" data-scene="themes">
+      <div class="theme-win">
+${themeImgs}
+      </div>
+      <div class="theme-label"><span class="k">${S.canvasKicker}</span><span class="v">Nord</span></div>
+    </section>
+
+    <section class="scene" data-scene="calc">
+      <div class="calc-copy">
+        <div class="t">${S.calcTitle}</div>
+        <div class="s">${S.calcSub}</div>
+      </div>
+      <div class="calc-win"><img src="${pvAsset('calc')}" alt=""></div>
     </section>
 
     <section class="scene" data-scene="tray">

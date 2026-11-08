@@ -17,7 +17,7 @@ from analyze_music import SR, decode_mono, onset_envelope, estimate_bpm, lock_ph
 
 MUSIC_DIR = Path(__file__).resolve().parent.parent / "music"
 OUT = Path(__file__).resolve().parent.parent / "assets" / "timeline.json"
-BARS_NEEDED = 18
+BARS_NEEDED = 20
 
 
 def track_file(slug: str) -> Path:
@@ -62,11 +62,11 @@ def main():
     beats = [round(i * period, 4) for i in range(BARS_NEEDED * 4 + 1)]
     bars = [round(i * bar, 4) for i in range(BARS_NEEDED + 1)]
 
-    # scene cut points on bar boundaries (18 bars -> 7 scenes)
-    spans = [2, 2, 2, 4, 3, 2, 3]  # hook logo overview montage sources tray cta
+    # scene cut points on bar boundaries (20 bars -> 8 scenes)
+    spans = [2, 2, 2, 4, 3, 2, 2, 3]  # hook logo overview posters themes calc tray cta
     scenes, t = [], 0
     for name, n in zip(
-        ["hook", "logo", "overview", "montage", "sources", "tray", "cta"], spans
+        ["hook", "logo", "overview", "posters", "themes", "calc", "tray", "cta"], spans
     ):
         scenes.append({"name": name, "start_bar": t, "bars": n,
                        "start_s": bars[t], "end_s": bars[t + n]})

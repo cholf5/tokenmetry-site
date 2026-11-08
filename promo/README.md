@@ -1,6 +1,6 @@
 # promo/ — 发布 PV 工具链
 
-为 v0.3.2 首发制作的卡点宣传视频（37.5s / 1920×1080 / 30fps / space-city 115 BPM / −14 LUFS）的完整再生成管线。中英双版：成片文案直读 `src/i18n/ui.ts` 字典，画面直接切片 `dist` 构建产物里的 UI 复刻组件——**站点改版后重跑一遍，PV 自动跟上**。
+v0.3.2 首建、v0.5.0 起为功能更新版服务的卡点宣传视频管线（41.7s / 1920×1080 / 30fps / space-city 115 BPM / −14 LUFS）。中英双版：成片文案直读 `src/i18n/ui.ts` 字典，画面直接切片 `dist` 构建产物里的 UI 复刻组件——**站点改版后重跑一遍，PV 自动跟上**。
 
 ## 再生成顺序
 
@@ -10,9 +10,30 @@ python3 promo/scripts/cut_fragments.py en    # 从 dist/index.html 切片 UI 片
 python3 promo/scripts/cut_fragments.py zh    # 中文版 → promo/ui-zh/
 python3 promo/scripts/make_timeline.py space-city   # 测 BPM/选能量段落 → assets/timeline.json
 node promo/scripts/build-page.mjs en && node promo/scripts/build-page.mjs zh
-node promo/scripts/capture.mjs en && node promo/scripts/capture.mjs zh   # 逐帧渲染（~70s/版）
+node promo/scripts/capture.mjs en && node promo/scripts/capture.mjs zh   # 逐帧渲染（~75s/版）
 bash promo/scripts/mux.sh en && bash promo/scripts/mux.sh zh             # 合成 → out/*.mp4
 ```
+
+## v0.5.0 功能素材（真渲染，不虚构）
+
+posters / themes / calc 三场景的图来自主仓库 headless 套件的 `PromoShotsTests`
+（数据为 SiteData 同族的受控演示数据，固定锚 2026-10-09..11-07，峰值日 10-22
+对齐站点复刻锚定；托盘信息卡用单日切片口径）：
+
+```bash
+cd ../tokenmetry
+TOKENMETRY_PV_SHOTS_DIR=../tokenmetry-site/promo/out/pv \
+  dotnet test tests/Tokenmetry.App.Headless.Tests --filter "FullyQualifiedName~PromoShotsTests"
+```
+
+产出 5 风格海报 × zh/en、4 画板（Nord/Dracula/Solarized/Gruvbox）总览 × zh/en、
+定价计算器 × zh/en，共 22 张 PNG。`out/pv/` 与成片同属再生成产物，不入库。
+
+## 场景结构（20 bars → 8 场景）
+
+hook 2 · logo 2 · overview 2 · posters 4 · themes 3 · calc 2 · tray 2 · cta 3
+（v0.3.2 版的 montage/sources 中段已由 v0.5.0 三连替换；换回旧结构需回退
+make_timeline.py 的 spans 与 promo.js 的场景表。）
 
 试听页：`python3 promo/scripts/make_playlist.py` → `promo/playlist.html`（本地打开试听 CC0 候选）。
 

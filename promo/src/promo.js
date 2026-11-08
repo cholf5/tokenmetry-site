@@ -59,8 +59,15 @@
     return c.prefix + s + c.suffix;
   }
 
-  /* ── init: collect source chips ── */
-  const chips = $$('.slot-sources .wall .cell');
+  /* ── init: collect v0.5.0 scene elements ── */
+  const posterCards = $$('.scene[data-scene="posters"] .pcard img');
+  const posterStage = $('.poster-stage');
+  const canvases = $$('.scene[data-scene="themes"] .tcanvas');
+  const themeNames = { nord: 'Nord', dracula: 'Dracula', solarized: 'Solarized', gruvbox: 'Gruvbox' };
+  const themeVal = $('.theme-label .v');
+  const themeLabel = $('.theme-label');
+  const calcWin = $('.calc-win');
+  const calcCopy = $('.calc-copy');
 
   /* ── init: collect logo bars (logo + cta scenes) ── */
   const logoBars = $$('.scene[data-scene="logo"] rect.bar');
@@ -72,7 +79,7 @@
   const ctaFoot = $('.cta-foot');
   const logoTag = $('.logo-tag');
 
-  /* ── scene table (montage spans split per bar) ── */
+  /* ── scene table ── */
   const by = {};
   TL.scenes.forEach(s => { by[s.name] = s; });
   const SCENES = [];
@@ -80,11 +87,9 @@
   push('hook', by.hook.start_s, by.hook.end_s, renderHook, false);
   push('logo', by.logo.start_s, by.logo.end_s, renderLogo, true);
   push('overview', by.overview.start_s, by.overview.end_s, renderOverview, true);
-  const m = by.montage;
-  ['time', 'models', 'agents', 'cost'].forEach((name, i) => {
-    push(name, m.start_s + i * bar, m.start_s + (i + 1) * bar, renderMontage(name), true);
-  });
-  push('sources', by.sources.start_s, by.sources.end_s, renderSources, true);
+  push('posters', by.posters.start_s, by.posters.end_s, renderPosters, true);
+  push('themes', by.themes.start_s, by.themes.end_s, renderThemes, true);
+  push('calc', by.calc.start_s, by.calc.end_s, renderCalc, true);
   push('tray', by.tray.start_s, by.tray.end_s, renderTray, true);
   push('cta', by.cta.start_s, by.cta.end_s, renderCta, true);
 
@@ -146,27 +151,48 @@
     for (const c of counts) c.el.textContent = fmt(c, c.final * cp);
   }
 
-  function renderMontage(name) {
-    return (lt, t) => {
-      const slot = $('.slot-' + name);
-      slot.style.opacity = eoCubic(clamp(lt / 0.25)).toFixed(4);
-      slot.style.transform =
-        `translateY(-50%) scale(${(0.965 + 0.035 * eoCubic(clamp(lt / 0.45))).toFixed(4)})`;
-    };
+  function renderPosters(lt, t) {
+    const grow = eoCubic(clamp(lt / 1.4));
+    const breathe = 1 + 0.004 * Math.sin(2 * Math.PI * lt / (bar * 2));
+    posterStage.style.transform =
+      `scale(${((0.965 + 0.035 * grow) * breathe).toFixed(5)})`;
+    const step = period * 0.55; // one card per half-beat-ish, back row first
+    posterCards.forEach((img, i) => {
+      const p = clamp((lt - 0.3 - i * step) / 0.5);
+      img.style.opacity = eoCubic(p).toFixed(4);
+      img.style.transform =
+        `translateY(${(90 * (1 - eoBack(p))).toFixed(2)}px) scale(${(0.85 + 0.15 * eoBack(p)).toFixed(4)})`;
+    });
   }
 
-  function renderSources(lt, t) {
-    const head = $('.slot-sources .section-head');
-    const hp = clamp(lt / 0.55);
-    head.style.opacity = eoCubic(hp).toFixed(4);
-    head.style.transform = `translateY(${(30 * (1 - eoCubic(hp))).toFixed(2)}px)`;
-    const step = period / 2; // two chips per beat
-    chips.forEach((chip, i) => {
-      const p = clamp((lt - 0.55 - i * step) / 0.38);
-      chip.style.opacity = eoCubic(p).toFixed(4);
-      chip.style.transform =
-        `translateY(${(26 * (1 - eoCubic(p))).toFixed(2)}px) scale(${(0.86 + 0.14 * eoBack(p)).toFixed(4)})`;
+  function renderThemes(lt, t) {
+    const slot = bar * 0.75; // 4 canvases × 3/4 bar fills the 3-bar scene exactly
+    const idx = Math.min(canvases.length - 1, Math.floor(lt / slot));
+    const local = lt - idx * slot;
+    canvases.forEach((img, i) => {
+      let o;
+      if (i === idx) o = eoCubic(clamp(local / 0.32));
+      else if (i === idx - 1) o = 1; // previous stays beneath while being covered
+      else o = 0;
+      img.style.opacity = o.toFixed(4);
+      img.style.transform = i === idx
+        ? `scale(${(1.02 - 0.02 * eoCubic(clamp(local / 0.7))).toFixed(4)})`
+        : 'none';
     });
+    const name = themeNames[canvases[idx].dataset.palette];
+    if (themeVal.textContent !== name) themeVal.textContent = name;
+    const pop = eoBack(clamp(local / 0.45));
+    themeLabel.style.transform = `translateX(-50%) scale(${(0.9 + 0.1 * pop).toFixed(4)})`;
+  }
+
+  function renderCalc(lt, t) {
+    const p = clamp(lt / 0.6);
+    calcWin.style.opacity = eoCubic(clamp(lt / 0.3)).toFixed(4);
+    calcWin.style.transform =
+      `translate(-50%, -50%) scale(${(0.93 + 0.07 * eoBack(p)).toFixed(4)})`;
+    const c2 = clamp((lt - 0.2) / 0.55);
+    calcCopy.style.opacity = eoCubic(c2).toFixed(4);
+    calcCopy.style.transform = `translateY(calc(-50% + ${(26 * (1 - eoCubic(c2))).toFixed(2)}px))`;
   }
 
   function renderTray(lt, t) {
