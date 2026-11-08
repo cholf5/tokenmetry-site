@@ -1,0 +1,322 @@
+---
+/**
+ * 总览海报复刻（v0.5.0 SharePosterView PosterRoot，1080 竖版）。
+ * 总览页的印刷版：页头 + 四 KPI（46px）+ 六面板 3×2（趋势/Agent 环、模型表/类型环、
+ * 项目表/成本趋势）。图表模式照搬 OverviewVisual.astro（Catmull-Rom 折线、
+ * stroke-dasharray 环形），按海报印刷规格（ChartFontScale 1.9 的大号轴标、青色峰值标注、
+ * 类型环中心为缓存占比）重排。留档渲染里成本 KPI 无「+」尾缀（与信息卡样式不同），逐字跟随。
+ * 数据：PvData 30 天窗口（designWidth.poster-overview）。
+ */
+import { ui, type VisualLocale } from '../../i18n/ui';
+import {
+  posterMeta,
+  posterDailyM,
+  posterAgents,
+  posterModels,
+  posterProjects,
+  posterTypeSums,
+  posterTrendTicks,
+  fmtCompact,
+  fmtCost,
+  fmtPct1,
+} from '../../data/app-demo';
+import Mark from './Mark.astro';
+
+interface Props {
+  locale: VisualLocale;
+}
+const { locale } = Astro.props;
+const t = ui[locale].app;
+
+const f = (s: string, ...args: (string | number)[]) => s.replace(/\{(\d+)\}/g, (_, i) => String(args[Number(i)]));
+
+/* 趋势折线：Catmull-Rom → 三次贝塞尔（连续线，空日如实落 0；与留档渲染一致） */
+const W = 880;
+const L = 56;
+const R = 12;
+const TOP = 16;
+const BOTTOM = 210;
+const yMax = 25; // 单位 M，刻度 0/5/10/15/20
+const xAt = (i: number) => L + (i * (W - L - R)) / (posterDailyM.length - 1);
+const yAt = (v: number) => BOTTOM - (v / yMax) * (BOTTOM - TOP);
+const pts = posterDailyM.map((v, i) => [xAt(i), yAt(v ?? 0)] as const);
+const linePath = (() => {
+  let d = `M ${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)]!;
+    const p1 = pts[i]!;
+    const p2 = pts[i + 1]!;
+    const p3 = pts[Math.min(pts.length - 1, i + 2)]!;
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6;
+    const c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6;
+    const c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;
+  }
+  return d;
+})();
+const peakIdx = 13; // 2026-10-22
+
+/* 成本趋势（日已知成本 = M × 2.2，留档口径） */
+const cW = 460;
+const cL = 52;
+const cR = 12;
+const cTOP = 14;
+const cBOTTOM = 190;
+const cMax = 55;
+const cxAt = (i: number) => cL + (i * (cW - cL - cR)) / (posterDailyM.length - 1);
+const cyAt = (v: number) => cBOTTOM - (v / cMax) * (cBOTTOM - cTOP);
+const cpts = posterDailyM.map((m, i) => [cxAt(i), cyAt(m === null ? 0 : Math.round(m * 2.2 * 100) / 100)] as const);
+const costPath = (() => {
+  let d = `M ${cpts[0][0]} ${cpts[0][1]}`;
+  for (let i = 0; i < cpts.length - 1; i++) {
+    const p0 = cpts[Math.max(0, i - 1)]!;
+    const p1 = cpts[i]!;
+    const p2 = cpts[i + 1]!;
+    const p3 = cpts[Math.min(cpts.length - 1, i + 2)]!;
+    const c1x = p1[0] + (p2[0] - p0[0]) / 6;
+    const c1y = p1[1] + (p2[1] - p0[1]) / 6;
+    const c2x = p2[0] - (p3[0] - p1[0]) / 6;
+    const c2y = p2[1] - (p3[1] - p1[1]) / 6;
+    d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;
+  }
+  return d;
+})();
+
+/* 环形段：自 12 点起顺时针（DonutChart 同构） */
+const donut = (segs: { share: number; color: string }[]) => {
+  const C = 2 * Math.PI * 50;
+  return segs.map((s, i) => ({
+    dash: (s.share / 100) * C,
+    offset: -segs.slice(0, i).reduce((a, b) => a + b.share, 0) * 0.01 * C,
+    color: s.color,
+  }));
+};
+const agentSum = posterAgents.reduce((a, r) => a + r.total, 0);
+const agentSegs = donut(
+  posterAgents.map((r, i) => ({ share: (r.total / agentSum) * 100, color: `var(--series-${i})` })),
+);
+const typeSum = posterTypeSums.input + posterTypeSums.output + posterTypeSums.cache;
+const typeSegs = donut([
+  { share: (posterTypeSums.input / typeSum) * 100, color: '#4c8dff' },
+  { share: (posterTypeSums.output / typeSum) * 100, color: '#a779ff' },
+  { share: (posterTypeSums.cache / typeSum) * 100, color: '#38d6a4' },
+]);
+const typeLegend = [
+  { label: t.tokenTypeInput, share: fmtPct1(posterTypeSums.input / typeSum), color: '#4c8dff' },
+  { label: t.tokenTypeOutput, share: fmtPct1(posterTypeSums.output / typeSum), color: '#a779ff' },
+  { label: t.tokenTypeCache, share: fmtPct1(posterTypeSums.cache / typeSum), color: '#38d6a4' },
+];
+
+const agentDonutRows = posterAgents.map((r) => ({
+  name: r.key,
+  share: fmtPct1(r.total / agentSum),
+  color: `var(--series-${posterAgents.indexOf(r)})`,
+}));
+
+const modelSum = posterModels.reduce((a, r) => a + r.total, 0);
+const projectSum = posterProjects.reduce((a, r) => a + r.total, 0);
+
+const trendYLabels = ['0', '5M', '10M', '15M', '20M'];
+const costYLabels = ['$0', '$10', '$20', '$30', '$40', '$50'];
+---
+
+<div class="tapp-frame">
+  <div class="tapp" style="--dw:1080">
+  <div class="ta-poster">
+    <div class="ta-ps-head">
+      <span class="ta-ps-logo">
+        <svg viewBox="0 0 1024 1024" aria-hidden="true">
+          <rect width="1024" height="1024" rx="239" fill="#14263f"></rect>
+          <rect x="177" y="530" width="170" height="290" rx="85" fill="#1d9e79"></rect>
+          <rect x="427" y="365" width="170" height="455" rx="85" fill="#27c496"></rect>
+          <rect x="677" y="200" width="170" height="620" rx="85" fill="#38d6a4"></rect>
+        </svg>
+      </span>
+      <div>
+        <div class="ta-ps-brand">Tokenmetry</div>
+        <div class="ta-ps-range">{posterMeta.start} — {posterMeta.end} · {f(t.dayCountFormat, posterMeta.activeDays)}</div>
+      </div>
+    </div>
+
+    <div class="ta-po-kpis">
+      <div class="ta-card ta-po-kpi">
+        <div class="cap">{t.kpiTotalTokens}</div>
+        <div class="val">{fmtCompact(posterMeta.total, locale)}</div>
+        <div class="foot">{t.kpiFootAcrossAgents}</div>
+      </div>
+      <div class="ta-card ta-po-kpi">
+        <div class="cap">{t.kpiEstimatedCost}</div>
+        <div class="val">{fmtCost(posterMeta.knownCost)}</div>
+        <div class="foot">{t.kpiFootPriceEstimate}</div>
+      </div>
+      <div class="ta-card ta-po-kpi">
+        <div class="cap">{t.kpiSessions}</div>
+        <div class="val">{posterMeta.sessions}</div>
+        <div class="foot">{t.kpiFootAcrossAgents}</div>
+      </div>
+      <div class="ta-card ta-po-kpi">
+        <div class="cap">{t.kpiCacheShare}</div>
+        <div class="val">{fmtPct1(posterMeta.cacheShare)}</div>
+        <div class="foot">{t.kpiFootCacheOfInput}</div>
+      </div>
+    </div>
+
+    <div class="ta-po-grid">
+      <div class="ta-card ta-po-panel">
+        <div class="ta-po-title">{t.panelTrend}</div>
+        <svg class="ta-po-chart" viewBox={`0 0 ${W} 240`} role="img" aria-label={t.panelTrend}>
+          {[5, 10, 15, 20].map((v) => (
+            <line x1={L} x2={W - R} y1={yAt(v)} y2={yAt(v)} stroke="var(--tagrid)" stroke-width="1"></line>
+          ))}
+          <line x1={L} x2={W - R} y1={BOTTOM} y2={BOTTOM} stroke="var(--taaxis)" stroke-width="1"></line>
+          {trendYLabels.map((label, i) => (
+            <text x={L - 10} y={yAt(i * 5) + 6} text-anchor="end" font-size="19" fill="var(--tamuted)">{label}</text>
+          ))}
+          {posterDailyM.map((v, i) => {
+            const total = Math.max(1.5, (v ?? 0) * 0.42);
+            const hOut = total * 0.62;
+            const hIn = total - hOut;
+            return (
+              <g>
+                <rect x={xAt(i) - 7} y={BOTTOM - hIn} width="14" height={hIn} rx="1" fill="var(--tablue)" opacity="0.5"></rect>
+                <rect x={xAt(i) - 7} y={BOTTOM - total} width="14" height={hOut} rx="1" fill="var(--tapurple)" opacity="0.9"></rect>
+              </g>
+            );
+          })}
+          <path d={linePath} fill="none" stroke="var(--tacyan)" stroke-width="2.6" stroke-linejoin="round"></path>
+          {pts.map(([x, y]) => <circle cx={x} cy={y} r="3" fill="var(--tacyan)"></circle>)}
+          <line x1={xAt(peakIdx)} x2={xAt(peakIdx)} y1={yAt(posterDailyM[peakIdx] ?? 0)} y2={BOTTOM} stroke="var(--tacyan)" stroke-width="1.4" stroke-dasharray="5 5" opacity="0.5"></line>
+          <circle cx={xAt(peakIdx)} cy={yAt(posterDailyM[peakIdx] ?? 0)} r="5" fill="var(--tacyan)"></circle>
+          <text class="ta-po-peak" x={xAt(peakIdx) + 10} y={yAt(posterDailyM[peakIdx] ?? 0) + 34}>
+            {posterMeta.peakDayShort} · {fmtCompact(posterMeta.peakTokens, 'en')}
+          </text>
+          {posterTrendTicks.map((tick) => (
+            <text x={xAt(tick.index)} y={BOTTOM + 26} text-anchor="middle" font-size="19" fill="var(--tamuted)">{tick.label}</text>
+          ))}
+        </svg>
+      </div>
+
+      <div class="ta-card ta-po-panel">
+        <div class="ta-po-title">{t.panelAgentDonut}</div>
+        <div class="ta-po-donut-body">
+          <div class="ta-po-donut">
+            <svg viewBox="0 0 120 120">
+              {agentSegs.map((s) => (
+                <circle cx="60" cy="60" r="50" fill="none" stroke={s.color} stroke-width="16" stroke-dasharray={`${s.dash} ${314.16 - s.dash}`} stroke-dashoffset={s.offset} transform="rotate(-90 60 60)"></circle>
+              ))}
+            </svg>
+            <div class="ta-po-donut-center"><b>{fmtCompact(posterMeta.total, locale)}</b><span>{t.totalTokens}</span></div>
+          </div>
+          <div class="ta-po-legend">
+            {agentDonutRows.map((row) => (
+              <div class="row">
+                <span class="ta-dot" style={`background:${row.color}`}></span>
+                <span>{row.name}</span>
+                <b>{row.share}</b>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ta-po-grid equal">
+      <div class="ta-card ta-po-panel">
+        <div class="ta-po-title">{t.panelModelDistribution}</div>
+        <div class="ta-po-table">
+          <div class="ta-po-tr ta-po-th">
+            <span>{t.thModel}</span>
+            <span class="num">{t.thTokenCount}</span>
+            <span class="num">{t.thShare}</span>
+          </div>
+          {posterModels.map((m) => {
+            const share = (m.total / modelSum) * 100;
+            return (
+              <div class="ta-po-tr">
+                <div class="ta-po-name">
+                  <Mark kind={m.logo} size={20} />
+                  <span>{m.key}</span>
+                </div>
+                <span class="num">{fmtCompact(m.total, locale)}</span>
+                <span class="num">{fmtPct1(share)}</span>
+                <div class="ta-po-bar"><i style={`width:${share < 1 ? 0.8 : share}%`}></i></div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div class="ta-card ta-po-panel">
+        <div class="ta-po-title">{t.panelTypeDonut}</div>
+        <div class="ta-po-donut-body">
+          <div class="ta-po-donut">
+            <svg viewBox="0 0 120 120">
+              {typeSegs.map((s) => (
+                <circle cx="60" cy="60" r="50" fill="none" stroke={s.color} stroke-width="16" stroke-dasharray={`${s.dash} ${314.16 - s.dash}`} stroke-dashoffset={s.offset} transform="rotate(-90 60 60)"></circle>
+              ))}
+            </svg>
+            <div class="ta-po-donut-center"><b>{fmtPct1(posterMeta.cacheShare)}</b><span>{t.totalTokens}</span></div>
+          </div>
+          <div class="ta-po-legend">
+            {typeLegend.map((row) => (
+              <div class="row">
+                <span class="ta-dot" style={`background:${row.color}`}></span>
+                <span>{row.label}</span>
+                <b>{row.share}</b>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ta-po-grid equal">
+      <div class="ta-card ta-po-panel">
+        <div class="ta-po-title">{t.panelProjectRanking}</div>
+        <div class="ta-po-table">
+          <div class="ta-po-tr ta-po-th">
+            <span>{t.thProjectDir}</span>
+            <span class="num">{t.thTokenCount}</span>
+            <span class="num">{t.thShare}</span>
+          </div>
+          {posterProjects.map((p) => {
+            const share = (p.total / projectSum) * 100;
+            return (
+              <div class="ta-po-tr">
+                <div class="ta-po-name"><span>{p.key}</span></div>
+                <span class="num">{fmtCompact(p.total, locale)}</span>
+                <span class="num">{fmtPct1(share)}</span>
+                <div class="ta-po-bar"><i style={`width:${share < 1 ? 0.8 : share}%`}></i></div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div class="ta-card ta-po-panel">
+        <div class="ta-po-title">{t.panelCostTrend}</div>
+        <svg class="ta-po-chart" viewBox={`0 0 ${cW} 220`} role="img" aria-label={t.panelCostTrend}>
+          {[10, 20, 30, 40, 50].map((v) => (
+            <line x1={cL} x2={cW - cR} y1={cyAt(v)} y2={cyAt(v)} stroke="var(--tagrid)" stroke-width="1"></line>
+          ))}
+          <line x1={cL} x2={cW - cR} y1={cBOTTOM} y2={cBOTTOM} stroke="var(--taaxis)" stroke-width="1"></line>
+          {costYLabels.map((label, i) => (
+            <text x={cL - 10} y={cyAt(i * 10) + 6} text-anchor="end" font-size="19" fill="var(--tamuted)">{label}</text>
+          ))}
+          <path d={costPath} fill="none" stroke="var(--tacyan)" stroke-width="2.6" stroke-linejoin="round"></path>
+          {cpts.map(([x, y]) => <circle cx={x} cy={y} r="3" fill="var(--tacyan)"></circle>)}
+          <line x1={cxAt(peakIdx)} x2={cxAt(peakIdx)} y1={cyAt(47.08)} y2={cBOTTOM} stroke="var(--tacyan)" stroke-width="1.4" stroke-dasharray="5 5" opacity="0.5"></line>
+          <circle cx={cxAt(peakIdx)} cy={cyAt(47.08)} r="5" fill="var(--tacyan)"></circle>
+          <text class="ta-po-peak" x={cxAt(peakIdx) + 10} y={cyAt(47.08) + 34}>
+            {posterMeta.peakDayShort} · {fmtCost(47.08)}
+          </text>
+          {posterTrendTicks.map((tick) => (
+            <text x={cxAt(tick.index)} y={cBOTTOM + 26} text-anchor="middle" font-size="19" fill="var(--tamuted)">{tick.label}</text>
+          ))}
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+</div>

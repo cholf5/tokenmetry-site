@@ -182,6 +182,12 @@ const dict: Omit<Dict, 'app'> = {
     ],
     shotAlt: 'Popover de bandeja de Tokenmetry: KPIs de tokens de hoy, costo estimado y acierto de caché, mezcla de entrada/salida/caché y agentes principales',
   },
+  posters: {
+    title: 'Pósters listos para compartir',
+    subtitle: 'Cinco estilos de impresión convierten tu uso en una única imagen para compartir: resumen, hitos, tarjeta de información, mapa de calor de actividades y ritmo de uso.',
+    note: 'Todos los estilos se generan en la app para cualquier periodo, en versión oscura o clara, listos para copiar o guardar como PNG.',
+  },
+
   sources: {
     title: '20 fuentes de agentes, de solo lectura',
     subtitle: 'Todo con acceso de solo lectura (análisis de JSONL/JSON en flujo o conexiones SQLite de solo lectura), detección automática sin configuración, con anulación mediante variables de entorno.',

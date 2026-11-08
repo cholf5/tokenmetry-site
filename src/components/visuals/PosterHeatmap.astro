@@ -1,0 +1,114 @@
+---
+/**
+ * 打卡热力图海报复刻（v0.5.0 SharePosterView HeatRoot，仅横版）。
+ * 周列 × 星期行格子，色阶档位移植产品 SharePosterHeatmap.LevelFor（非零值按秩均分
+ * 四档、同值同档）；月份/星期轴标签产品取固定英文缩写（两语言一致，同趋势轴 ASCII 先例）。
+ * 设计稿宽 828（30 天窗口 5 周列 + 侧统计列，--dw 见 designWidth.poster-heat）。
+ */
+import { ui, type VisualLocale } from '../../i18n/ui';
+import { posterMeta, posterDailyM, fmtCompact } from '../../data/app-demo';
+
+interface Props {
+  locale: VisualLocale;
+}
+const { locale } = Astro.props;
+const t = ui[locale].app;
+
+/* {0} 占位格式化（同 check-locales 的占位约定） */
+const f = (s: string, ...args: (string | number)[]) => s.replace(/\{(\d+)\}/g, (_, i) => String(args[Number(i)]));
+
+/* 色阶档位：非零值按「严格小于它的活跃值个数」定秩，秩均分 1..4（SharePosterHeatmap.LevelFor） */
+const nonzeros = posterDailyM.filter((v): v is number => v !== null && v > 0).sort((a, b) => a - b);
+function levelOf(v: number): number {
+  const rank = nonzeros.filter((x) => x < v).length;
+  const fraction = rank / (nonzeros.length - 1);
+  return Math.min(4, Math.max(1, 1 + Math.floor(4 * fraction)));
+}
+
+/* 网格：周一锚定 2026-10-05 起 5 列；索引 0 = 10-09（周五）→ 行 = (i+4)%7，列 = (i+4)/7 */
+const COLS = 5;
+const startMonday = Date.UTC(2026, 9, 5);
+const cells: { level: number | null; peak: boolean }[] = [];
+for (let row = 0; row < 7; row++) {
+  for (let col = 0; col < COLS; col++) {
+    const dayIndex = col * 7 + row - 4; // 相对 10-09 的偏移
+    if (dayIndex < 0 || dayIndex >= posterDailyM.length) {
+      cells.push({ level: null, peak: false }); // 范围外留白
+      continue;
+    }
+    const v = posterDailyM[dayIndex];
+    cells.push({ level: v === null || v <= 0 ? 0 : levelOf(v), peak: dayIndex === 13 });
+  }
+}
+
+const weekdayLabels = ['Mon', null, 'Wed', null, 'Fri', null, 'Sun'];
+const CELL = 56;
+const GAP = 4;
+
+const stats = [
+  { label: t.kpiActiveDays, value: String(posterMeta.activeDays) },
+  { label: t.kpiPeakDay, value: `${fmtCompact(posterMeta.peakTokens, locale)} · ${posterMeta.peakDay}` },
+  { label: t.kpiTotalTokens, value: fmtCompact(posterMeta.total, locale) },
+];
+---
+
+<div class="tapp-frame">
+  <div class="tapp" style="--dw:828">
+  <div class="ta-poster">
+    <div class="ta-ps-head compact">
+      <span class="ta-ps-logo">
+        <svg viewBox="0 0 1024 1024" aria-hidden="true">
+          <rect width="1024" height="1024" rx="239" fill="#14263f"></rect>
+          <rect x="177" y="530" width="170" height="290" rx="85" fill="#1d9e79"></rect>
+          <rect x="427" y="365" width="170" height="455" rx="85" fill="#27c496"></rect>
+          <rect x="677" y="200" width="170" height="620" rx="85" fill="#38d6a4"></rect>
+        </svg>
+      </span>
+      <div>
+        <div class="ta-ps-brand">Tokenmetry</div>
+        <div class="ta-ps-range">{posterMeta.start} — {posterMeta.end} · {f(t.dayCountFormat, posterMeta.activeDays)}</div>
+      </div>
+    </div>
+
+    <div class="ta-card ta-ph-card">
+      <div class="ta-ph-title">{t.panelActivityCalendar}</div>
+      <div class="ta-ph-caption">{t.heatCaption}</div>
+      <div class="ta-ph-body">
+        <div class="ta-ph-gridwrap">
+          <div class="ta-ph-months"><span style={`left:calc(${52 + 3 * (CELL + GAP)} * var(--u))`}>Nov</span></div>
+          <div class="ta-ph-rows">
+            <div class="ta-ph-wd">
+              {weekdayLabels.map((w) => (
+                <span style={`height:calc(${CELL} * var(--u))`}>{w}</span>
+              ))}
+            </div>
+            <div
+              class="ta-ph-cells"
+              style={`grid-template-columns:repeat(${COLS},calc(${CELL} * var(--u)));grid-auto-rows:calc(${CELL} * var(--u));gap:calc(${GAP} * var(--u))`}
+            >
+              {cells.map((c) => (
+                <i class={`${c.level === null ? 'b' : c.level > 0 ? `h${c.level}` : ''}${c.peak ? ' peak' : ''}`}></i>
+              ))}
+            </div>
+          </div>
+          <div class="ta-ph-legend">
+            {t.heatLess}
+            {[0, 1, 2, 3, 4].map((lv) => (
+              <i class={lv === 0 ? '' : `h${lv}`} style={`background:var(--pheat-${lv})`}></i>
+            ))}
+            {t.heatMore}
+          </div>
+        </div>
+        <div class="ta-ph-stats">
+          {stats.map((s) => (
+            <div>
+              <div class="lbl">{s.label}</div>
+              <div class="val">{s.value}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>

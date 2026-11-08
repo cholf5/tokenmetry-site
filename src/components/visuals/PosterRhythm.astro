@@ -1,0 +1,111 @@
+---
+/**
+ * 时段节律海报复刻（v0.5.0 SharePosterView RhythmRoot，仅横版）。
+ * 星期 × 小时 24 列矩阵，色阶档位移植产品 SharePosterHeatmap.LevelFor（秩均分四档）；
+ * 峰值并列取最早 (星期, 小时)。轴标签固定英文缩写（两语言一致，同趋势轴 ASCII 先例）。
+ * 设计稿宽 1788（24 列 × 66 + 星期列 52，--dw 见 designWidth.poster-rhythm）。
+ */
+import { ui, type VisualLocale } from '../../i18n/ui';
+import { posterMeta, posterRhythm, fmtCompact, fmtN0 } from '../../data/app-demo';
+
+interface Props {
+  locale: VisualLocale;
+}
+const { locale } = Astro.props;
+const t = ui[locale].app;
+
+const f = (s: string, ...args: (string | number)[]) => s.replace(/\{(\d+)\}/g, (_, i) => String(args[Number(i)]));
+
+/* 色阶档位：同 SharePosterHeatmap.LevelFor（非零值按秩均分 1..4） */
+const cells = posterRhythm.cells;
+const nonzeros = cells.filter((v) => v > 0).sort((a, b) => a - b);
+const levelOf = (v: number) => {
+  if (v <= 0) return 0;
+  const rank = nonzeros.filter((x) => x < v).length;
+  const fraction = rank / (nonzeros.length - 1);
+  return Math.min(4, Math.max(1, 1 + Math.floor(4 * fraction)));
+};
+
+const weekdayLabels = ['Mon', null, 'Wed', null, 'Fri', null, 'Sun'];
+const CELL = 60;
+const GAP = 6;
+const COLS = 24;
+
+const gridCells = cells.map((v, i) => ({
+  level: levelOf(v),
+  peak: i === posterRhythm.peak.weekday * 24 + posterRhythm.peak.hour,
+}));
+
+const unknownNote =
+  f(t.rhythmUnknownFormat, fmtN0(posterRhythm.unknown.sessions), posterRhythm.unknown.share) +
+  f(t.unknownTokensSuffix, fmtCompact(posterRhythm.unknown.tokens, locale));
+
+const peakText = f(
+  t.rhythmPeakFormat,
+  'Mon',
+  `${String(posterRhythm.peak.hour).padStart(2, '0')}:00`,
+  fmtCompact(cells[posterRhythm.peak.weekday * 24 + posterRhythm.peak.hour], locale),
+);
+---
+
+<div class="tapp-frame">
+  <div class="tapp" style="--dw:1788">
+  <div class="ta-poster">
+    <div class="ta-ps-head compact">
+      <span class="ta-ps-logo">
+        <svg viewBox="0 0 1024 1024" aria-hidden="true">
+          <rect width="1024" height="1024" rx="239" fill="#14263f"></rect>
+          <rect x="177" y="530" width="170" height="290" rx="85" fill="#1d9e79"></rect>
+          <rect x="427" y="365" width="170" height="455" rx="85" fill="#27c496"></rect>
+          <rect x="677" y="200" width="170" height="620" rx="85" fill="#38d6a4"></rect>
+        </svg>
+      </span>
+      <div>
+        <div class="ta-ps-brand">Tokenmetry</div>
+        <div class="ta-ps-range">{posterMeta.start} — {posterMeta.end} · {f(t.dayCountFormat, posterMeta.activeDays)}</div>
+      </div>
+    </div>
+
+    <div class="ta-card ta-ph-card">
+      <div class="ta-ph-title">{t.styleRhythm}</div>
+      <div class="ta-ph-caption">{t.rhythmCaption}</div>
+      <div class="ta-ph-body">
+        <div class="ta-ph-gridwrap">
+          <div class="ta-ph-rows">
+            <div class="ta-ph-wd">
+              {weekdayLabels.map((w) => (
+                <span style={`height:calc(${CELL} * var(--u))`}>{w}</span>
+              ))}
+            </div>
+            <div
+              class="ta-ph-cells ta-pr-cells"
+              style={`grid-template-columns:repeat(${COLS},calc(${CELL} * var(--u)));grid-auto-rows:calc(${CELL} * var(--u));gap:calc(${GAP} * var(--u))`}
+            >
+              {gridCells.map((c) => (
+                <i class={`${c.level > 0 ? `h${c.level}` : ''}${c.peak ? ' peak' : ''}`}></i>
+              ))}
+            </div>
+          </div>
+          <div
+            class="ta-pr-ticks"
+            style={`grid-template-columns:repeat(${COLS},calc(${CELL} * var(--u)));gap:calc(${GAP} * var(--u))`}
+          >
+            {Array.from({ length: 12 }, (_, i) => i * 2).map((h) => (
+              <span style={`--col:${h + 1}`}>{String(h).padStart(2, '0')}</span>
+            ))}
+          </div>
+          <div class="ta-ph-legend">
+            {t.heatLess}
+            {[0, 1, 2, 3, 4].map((lv) => (
+              <i style={`background:var(--pheat-${lv})`}></i>
+            ))}
+            {t.heatMore}
+          </div>
+          <div class="ta-pr-meta">{unknownNote}</div>
+          <div class="ta-pr-peak">{peakText}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>

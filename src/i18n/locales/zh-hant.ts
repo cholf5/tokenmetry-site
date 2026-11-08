@@ -182,6 +182,12 @@ const dict: Omit<Dict, 'app'> = {
     ],
     shotAlt: 'Tokenmetry 系統匣快捷資訊窗：今日 Token、估算成本、快取命中 KPI，輸入/輸出/快取構成與主要 Agent',
   },
+  posters: {
+    title: '分享海報，一鍵成圖',
+    subtitle: '五種印刷風格把你的用量做成可分享的一張圖：總覽、里程碑、資訊卡、打卡熱力圖與時段節律。',
+    note: '全部風格可在應用程式內按時間範圍產生，暗色 / 日間兩版，可複製到剪貼簿或儲存 PNG。',
+  },
+
   sources: {
     title: '20 個資料來源，唯讀直讀',
     subtitle: '全部為唯讀存取（JSONL/JSON 串流解析或 SQLite 唯讀連線），零配置自動偵測，支援以環境變數覆寫資料目錄。',

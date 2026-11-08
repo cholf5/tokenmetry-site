@@ -1,0 +1,106 @@
+---
+/**
+ * 信息卡海报复刻（v0.5.0 SharePosterView TrayRoot，900 窄竖版）。
+ * 状态栏信息窗的印刷版：页头 + 三 KPI + 构成条/三卡 + 主要 Agent Top4 + 模型用量 Top3。
+ * 刻意不带交互壳的 Live 点与「单日峰值」徽章（静态印刷品不伪造实时性，主仓库同款取舍）。
+ * 数据：峰值日 2026-10-22 单日切片（designWidth.poster-tray）。
+ */
+import { ui, type VisualLocale } from '../../i18n/ui';
+import { posterMeta, posterTray, fmtCompact, fmtCost, fmtN0 } from '../../data/app-demo';
+import Mark from './Mark.astro';
+
+interface Props {
+  locale: VisualLocale;
+}
+const { locale } = Astro.props;
+const t = ui[locale].app;
+
+const f = (s: string, ...args: (string | number)[]) => s.replace(/\{(\d+)\}/g, (_, i) => String(args[Number(i)]));
+
+const segLabels = [t.tokenTypeInput, t.tokenTypeOutput, t.tokenTypeCache];
+const weekday = t.weekdays[posterMeta.trayWeekday];
+const rankSections = [
+  { label: t.popoverTopAgents, rows: posterTray.agents },
+  { label: t.shareTrayModels, rows: posterTray.models },
+];
+---
+
+<div class="tapp-frame">
+  <div class="tapp" style="--dw:900">
+  <div class="ta-poster">
+    <div class="ta-pt-head">
+      <span class="ta-ps-logo">
+        <svg viewBox="0 0 1024 1024" aria-hidden="true">
+          <rect width="1024" height="1024" rx="239" fill="#14263f"></rect>
+          <rect x="177" y="530" width="170" height="290" rx="85" fill="#1d9e79"></rect>
+          <rect x="427" y="365" width="170" height="455" rx="85" fill="#27c496"></rect>
+          <rect x="677" y="200" width="170" height="620" rx="85" fill="#38d6a4"></rect>
+        </svg>
+      </span>
+      <div>
+        <div class="ta-ps-brand">Tokenmetry</div>
+        <div class="ta-pt-date">{posterMeta.peakDay} · {weekday}</div>
+      </div>
+    </div>
+
+    <div class="ta-pt-kpis">
+      <div>
+        <div class="lbl">{t.kpiTotalTokens}</div>
+        <div class="val">{fmtCompact(posterTray.total, locale)}</div>
+        <div class="sub">{fmtN0(posterTray.total)}</div>
+      </div>
+      <div>
+        <div class="lbl">{t.kpiEstimatedCost}</div>
+        <div class="val">{fmtCost(posterTray.knownCost, posterTray.hasUnknownCost)}</div>
+        <div class="sub">{t.kpiFootPriceEstimate}</div>
+      </div>
+      <div>
+        <div class="lbl">{t.kpiCacheShare}</div>
+        <div class="val">78.0%</div>
+        <div class="sub">{t.kpiFootCacheOfInput}</div>
+      </div>
+    </div>
+
+    <div class="ta-pt-bar">
+      {posterTray.segs.map((s) => <i style={`width:${s.pct};background:${s.color}`}></i>)}
+    </div>
+
+    <div class="ta-pt-segs">
+      {posterTray.segs.map((s, i) => (
+        <div class="ta-pt-seg">
+          <div class="l"><span class="ta-dot" style={`background:${s.color}`}></span>{segLabels[i]}</div>
+          <div class="v">{fmtCompact(s.full, locale)}</div>
+          <div class="p">{s.pct}</div>
+        </div>
+      ))}
+    </div>
+
+    {rankSections.map((sec) => (
+      <>
+        <div class="ta-pt-divider"></div>
+        <div class="ta-pt-sec">
+          <span class="t">{sec.label}</span>
+          <span class="a">{t.shareTrayByTokens}</span>
+        </div>
+        {sec.rows.map((r) => (
+          <div class="ta-pt-row">
+            <span class="ta-pt-chip">
+              <Mark kind={r.logo} size={30} />
+            </span>
+            <div>
+              <div class="name">{r.key}</div>
+              <div class="bar">
+                <i style={`width:${r.bar * 100}%`}></i>
+              </div>
+            </div>
+            <div class="right">
+              <div class="v">{fmtCompact(r.total, locale)}</div>
+              <div class="s">{r.cost === null ? t.unknown : fmtCost(r.cost)}</div>
+            </div>
+          </div>
+        ))}
+      </>
+    ))}
+  </div>
+</div>
+</div>

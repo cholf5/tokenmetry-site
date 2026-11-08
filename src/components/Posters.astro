@@ -1,0 +1,118 @@
+---
+/**
+ * 分享海报展区（v0.5.0）：五种印刷风格的 HTML 复刻画廊。
+ * 第一行三张竖版（总览/里程碑/信息卡），第二行两张横版（打卡热力图/时段节律）；
+ * 图注取 app 段的样式名（产品对话框同源，不随站点语种走）。
+ */
+import { ui, visualLocale, type Locale } from '../i18n/ui';
+import PosterOverview from './visuals/PosterOverview.astro';
+import PosterMilestone from './visuals/PosterMilestone.astro';
+import PosterTray from './visuals/PosterTray.astro';
+import PosterHeatmap from './visuals/PosterHeatmap.astro';
+import PosterRhythm from './visuals/PosterRhythm.astro';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = ui[locale];
+const vloc = visualLocale(locale);
+---
+
+<section id="posters" class="full-bleed">
+  <div class="container">
+    <div class="section-head">
+      <h2>{t.posters.title}</h2>
+      <p class="sub">{t.posters.subtitle}</p>
+    </div>
+
+    <div class="pgrid portraits">
+      <figure class="poster">
+        <div class="frame"><PosterOverview locale={vloc} /></div>
+        <figcaption>{t.app.styleOverview}</figcaption>
+      </figure>
+      <figure class="poster">
+        <div class="frame"><PosterMilestone locale={vloc} /></div>
+        <figcaption>{t.app.styleMilestone}</figcaption>
+      </figure>
+      <figure class="poster">
+        <div class="frame"><PosterTray locale={vloc} /></div>
+        <figcaption>{t.app.styleTray}</figcaption>
+      </figure>
+    </div>
+
+    <div class="pgrid lands">
+      <figure class="poster">
+        <div class="frame"><PosterHeatmap locale={vloc} /></div>
+        <figcaption>{t.app.styleHeatmap}</figcaption>
+      </figure>
+      <figure class="poster">
+        <div class="frame"><PosterRhythm locale={vloc} /></div>
+        <figcaption>{t.app.styleRhythm}</figcaption>
+      </figure>
+    </div>
+
+    <p class="note">{t.posters.note}</p>
+  </div>
+</section>
+
+<style>
+  section {
+    padding: 76px 0;
+  }
+
+  .pgrid {
+    display: grid;
+    gap: 26px;
+    align-items: start;
+    margin-top: 34px;
+  }
+
+  .pgrid.portraits {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .pgrid.lands {
+    grid-template-columns: 46fr 54fr;
+    align-items: center;
+  }
+
+  .poster {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .frame {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--bg);
+    box-shadow: 0 24px 60px rgba(2, 8, 20, 0.3);
+  }
+
+  :global([data-theme='light']) .frame {
+    box-shadow: 0 20px 50px rgba(30, 50, 90, 0.14);
+  }
+
+  figcaption {
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .note {
+    margin-top: 30px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--muted);
+    max-width: 720px;
+  }
+
+  @media (max-width: 960px) {
+    .pgrid.portraits,
+    .pgrid.lands {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

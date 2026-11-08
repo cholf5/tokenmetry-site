@@ -44,6 +44,7 @@ pnpm icons           # 重新烘焙站点图标（public/favicon-{16,32}.png、a
 
 - **数据源口径以主仓库采集管道注册表为准**：当前 20 源（19 个原适配器 + Cindy），`SourcesWall` 的计数读 `site.sourceCount`，不再写字面量。Cindy 的口径（只接 Pi runtime、Claude Code / Codex 当 runtime 时仍归各自 Agent、网关回填的 0 成本按未计价、文件级归属仲裁不双算）写在 `sources.note`，改这段文案前先核对主仓库 `src/Tokenmetry.Infrastructure/Cindy/` 与 `LocalIngestionDataSource.ApplyFileOwnership`；主仓库 README 尚未列 Cindy，别再拿 README 的「19 源」当依据。
 - `src/components/visuals/` 复刻的锚定数据是主仓库 `SiteShotsTests.SiteData`（截图渲染日 2026-10-25：星期分布、最活跃日 2026-10-22 等相对量都锚定该日）；总览为真机手记（35.22亿 / $137.49 / 432 会话，zh「最近更新 19:39」、en「19:44」）。改数字先对 SiteData，别凭印象。
+- 海报复刻（`Poster*.astro`）的锚定数据是主仓库 `PromoShotsTests.PvData`（固定窗口 2026-10-09..11-07，峰值日 10-22 对齐上一条锚定；数据常量在 `src/data/app-demo.ts` 的 `poster*` 段，整数经 IEEE754 `(long)` 截断与 PV 海报逐字一致）。产品海报改版需同步复刻组件与这批常量；热力/节律色阶档位是 `SharePosterHeatmap.LevelFor` 的秩均分逻辑，别手改档位。
 - `public/og-*.png` 是构建产物且被 gitignore，改动 OG 文案后跑 `pnpm og` 重新生成；OG 图只有中英两版，新增语种不新增 OG 图（见 generate-og.mjs 的回退映射）。
 - 改品牌图标的同步点：`src/assets/brand/app-icon.svg`（母版）→ `Logo.astro`（内联几何）→ `pnpm icons` 重烘焙 favicon 并提交。apple-touch-icon 是方角全出血版（iOS 自裁圆角），由脚本自动处理。
 - `pnpm-workspace.yaml` 的 `allowBuilds`（esbuild、sharp、workerd）是 pnpm 构建脚本白名单，勿删。workerd 是给 Cloudflare CI 用的：构建时它会往项目里临时装 wrangler，其依赖 workerd 的构建脚本须放行，否则 pnpm 12 报 `ERR_PNPM_IGNORED_BUILDS`。

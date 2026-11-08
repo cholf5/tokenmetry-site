@@ -236,6 +236,121 @@ export const sourceRows = [
   { key: 'Hermes', logo: 'hermes', status: 'notscanned', scan: null, records: null },
 ] as const;
 
+/* ── 分享海报（v0.5.0 五风格）──
+   数据出处：主仓库 tests/Tokenmetry.App.Headless.Tests/Promo/PromoShotsTests.cs 的
+   PvData 受控演示数据（与发布 PV 素材同一 fixture），固定锚 2026-10-09（周五）
+   .. 2026-11-07（周六）共 30 天；峰值日 10-22 与 SiteData 的「最活跃日」锚定一致；
+   托盘信息卡取峰值日单日切片（真实流程按范围查询，单日卡口径 = 单日数据）。 */
+
+export const posterMeta = {
+  start: '2026.10.09',
+  end: '2026.11.07',
+  days: 30,
+  activeDays: 25,
+  /** (long) 截断出的 209,899,999 与 PV 海报精确行逐字一致 */
+  total: 209_899_999,
+  knownCost: 429.1,
+  hasUnknownCost: true,
+  sessions: 832,
+  cacheShare: 0.78,
+  peakDay: '2026.10.22',
+  peakDayShort: '10.22',
+  peakTokens: 21_400_000,
+  streakDays: 6,
+  trayWeekday: 3, // 周四
+} as const;
+
+/** 30 天日序列（单位 M；null = 无数据空日，与 PvData.Shape 逐日一致，索引 0 = 10-09） */
+export const posterDailyM: (number | null)[] = [
+  7.8, 2.1, null, 8.4, null, 6.9, 9.2, 7.5, 1.8, null,
+  8.8, 10.4, 12.6, 21.4, 9.6, 2.4, null, 8.2, 9.9, 7.7,
+  11.3, 8.9, 1.6, null, 9.4, 10.8, 8.6, 12.1, 9.7, 2.8,
+];
+
+/* 海报三维度排行（PvData 的 Dim 行；Kimi/kimi-k2.5 缺价 = 成本未知不折 0） */
+export const posterAgents = [
+  { key: 'Claude Code', logo: 'claudeCode', total: 90_200_000, cost: 196.7 },
+  { key: 'Codex', logo: 'codex', total: 56_300_000, cost: 122.8 },
+  { key: 'ZCode', logo: 'zai', total: 30_600_000, cost: 66.8 },
+  { key: 'Gemini CLI', logo: 'geminiCli', total: 19_600_000, cost: 42.8 },
+  { key: 'Kimi Code', logo: 'kimi', total: 13_200_000, cost: null },
+] as const;
+
+export const posterModels = [
+  { key: 'claude-sonnet-4-5', logo: 'claude', total: 89_400_000, cost: 195.8 },
+  { key: 'gpt-5.1', logo: 'openai', total: 47_800_000, cost: 104.3 },
+  { key: 'glm-5.3', logo: 'zai', total: 24_900_000, cost: 54.3 },
+  { key: 'gemini-2.5-pro', logo: 'gemini', total: 16_600_000, cost: 36.2 },
+  { key: 'qwen3-coder-plus', logo: 'qwen', total: 11_800_000, cost: 25.7 },
+  { key: 'kimi-k2.5', logo: 'kimi', total: 10_700_000, cost: null },
+] as const;
+
+export const posterProjects = [
+  { key: '/Users/dev/tokenmetry', total: 58_400_000 },
+  { key: '/Users/dev/checkout-api', total: 47_200_000 },
+  { key: '/Users/work/billing-etl', total: 38_600_000 },
+  { key: '/Users/dev/rag-playground', total: 36_900_000 },
+  { key: '/Users/dev/cholf-site', total: 28_800_000 },
+] as const;
+
+/** 类型构成合计（整数口径同产品：trunc(total×pct/100)，缓存相关 = 读 + 写） */
+export const posterTypeSums = (() => {
+  let input = 0;
+  let output = 0;
+  let cache = 0;
+  for (const m of posterDailyM) {
+    if (m === null) continue;
+    const t = Math.trunc(m * 1_000_000);
+    input += Math.trunc((t * 12) / 100);
+    output += Math.trunc((t * 5) / 100);
+    cache += Math.trunc((t * 78) / 100) + Math.trunc((t * 5) / 100);
+  }
+  return { input, output, cache };
+})();
+
+/** 托盘信息卡（峰值日 10-22 单日切片，PvData.SingleDay 的展示值；总数/构成三格
+    与 PV 海报逐字一致——21,400,000 是 (long)(21.4×1e6) 按 IEEE754 舍入的真实结果） */
+export const posterTray = {
+  total: 21_400_000,
+  knownCost: 43.75,
+  hasUnknownCost: true,
+  cacheShare: 0.78,
+  segs: [
+    { labelKey: 'input', full: 2_568_000, pct: '12.0%', color: '#4c8dff' },
+    { labelKey: 'output', full: 1_070_000, pct: '5.0%', color: '#a779ff' },
+    { labelKey: 'cache', full: 17_762_000, pct: '83.0%', color: '#38d6a4' },
+  ],
+  agents: [
+    { key: 'Claude Code', logo: 'claudeCode', total: 9_196_188, cost: 20.05, bar: 1 },
+    { key: 'Codex', logo: 'codex', total: 5_739_991, cost: 12.52, bar: 0.624 },
+    { key: 'ZCode', logo: 'zai', total: 3_119_771, cost: 6.81, bar: 0.339 },
+    { key: 'Gemini CLI', logo: 'geminiCli', total: 1_998_284, cost: 4.36, bar: 0.217 },
+  ],
+  models: [
+    { key: 'claude-sonnet-4-5', logo: 'claude', total: 9_114_665, cost: 19.96, bar: 1 },
+    { key: 'gpt-5.1', logo: 'openai', total: 4_873_368, cost: 10.63, bar: 0.535 },
+    { key: 'glm-5.3', logo: 'zai', total: 2_538_637, cost: 5.54, bar: 0.279 },
+  ],
+} as const;
+
+/** 节律矩阵（星期×小时 token 数，行主序 d*24+h）：PvData.Rhythm 同式生成 */
+const rhythmHourCurveM = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.9, 2.1, 1.8, 0.8, 1.2, 2.4, 2.0, 1.7, 1.1, 0.5, 0.9, 1.9, 1.6, 0.7, 0];
+const rhythmDayWeight = [1, 1, 1, 1, 1, 0.3, 0.06]; // 周一..周日
+
+export const posterRhythm = {
+  cells: rhythmDayWeight.flatMap((w) => rhythmHourCurveM.map((h) => Math.trunc(h * w * 520_000))),
+  /** 粗精度会话小注（PvData：31 / 2.5% / 224万；份额按产品 BuildUnknownNote 的输出锚定） */
+  unknown: { sessions: 31, share: '2.5%', tokens: 2_240_000 },
+  /** 并列峰值取最早 (星期, 小时)：周一..周五 14:00 同为 1,248,000 → Mon 14:00 */
+  peak: { weekday: 0, hour: 14 },
+} as const;
+
+/** 总览海报趋势图 X 轴刻度（ScottPlot 自动刻度的留档位置，ASCII 格式两语言一致） */
+export const posterTrendTicks = [
+  { index: 6, label: '2026/10/15' },
+  { index: 20, label: '2026/10/29' },
+] as const;
+
 /** 复刻页设计稿宽度（--dw，供 app-ui.css 的 --u 换算） */
 export const designWidth = {
   overview: 1280,
@@ -247,4 +362,9 @@ export const designWidth = {
   time: 1280,
   'data-pricing': 1180,
   tray: 420,
+  'poster-overview': 1080,
+  'poster-milestone': 1080,
+  'poster-tray': 900,
+  'poster-heat': 828,
+  'poster-rhythm': 1788,
 } as const;

@@ -1332,3 +1332,840 @@
 }
 
 /* ── 窄屏兜底：复刻随容器缩放，仅需防止极端小宽下模糊抗锯齿差异 ── */
+
+/* ── 分享海报（v0.5.0 SharePosterView 复刻，五风格印刷件）──
+   色值对齐主仓库 Tokens.axaml：AppPosterHeat0..4/Blank 色阶、AppPosterMilestoneGlow
+   辉光（日间恒透明）、AppPosterShadowColor 日间卡片影（暗色透明，Avalonia BoxShadow
+   DPI bug 的对应物）。海报是印刷件：页边距 58、字级大、间距足，全部按海报设计宽
+   （designWidth.poster-*）走 --u。月份/星期轴标签产品里取固定英文缩写（两语言一致，
+   同趋势轴 ASCII 先例）。 */
+
+.ta-poster {
+  --pheat-blank: #1d242f;
+  --pheat-0: #232b37;
+  --pheat-1: #1e4d3c;
+  --pheat-2: #1f8060;
+  --pheat-3: #2aad85;
+  --pheat-4: #38d6a4;
+  position: relative;
+  padding: calc(58 * var(--u));
+  overflow: hidden;
+}
+
+[data-theme='light'] .ta-poster {
+  --pheat-blank: #f0f3f8;
+  --pheat-0: #e4e9f1;
+  --pheat-1: #c9e9db;
+  --pheat-2: #93d3b8;
+  --pheat-3: #47b28e;
+  --pheat-4: #0e9e77;
+}
+
+/* 日间卡片影（暗色无影）：单层 blur 20 rgba(20,32,52,.06) */
+[data-theme='light'] .ta-poster .ta-card {
+  box-shadow: 0 0 calc(20 * var(--u)) rgba(15, 20, 32, 0.06);
+}
+
+/* 共用页头：logo 章 + 字标 + 范围行 */
+.ta-ps-head {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  border-bottom: calc(1 * var(--u)) solid var(--tacardline);
+}
+
+.ta-ps-logo {
+  display: grid;
+  place-items: center;
+  background: var(--tapanel2);
+  border-radius: calc(17 * var(--u));
+  width: calc(68 * var(--u));
+  height: calc(68 * var(--u));
+  flex: none;
+}
+
+.ta-ps-logo svg {
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+}
+
+.ta-ps-brand {
+  font-size: calc(40 * var(--u));
+  font-weight: 700;
+  letter-spacing: calc(-0.6 * var(--u));
+  line-height: 1.15;
+}
+
+.ta-ps-range {
+  margin-top: calc(6 * var(--u));
+  font-size: calc(17 * var(--u));
+  color: var(--tamuted);
+  letter-spacing: calc(0.2 * var(--u));
+}
+
+/* ── 总览海报（1080）── */
+
+.ta-po-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: calc(14 * var(--u));
+  margin-top: calc(16 * var(--u));
+}
+
+.ta-po-kpi {
+  border-radius: calc(16 * var(--u));
+  padding: calc(16 * var(--u)) calc(18 * var(--u)) calc(14 * var(--u)) calc(20 * var(--u));
+  min-height: calc(148 * var(--u));
+}
+
+.ta-po-kpi .cap {
+  font-size: calc(15 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-po-kpi .val {
+  margin-top: calc(10 * var(--u));
+  font-size: calc(46 * var(--u));
+  font-weight: 700;
+  letter-spacing: calc(-1.4 * var(--u));
+  line-height: 1.1;
+}
+
+.ta-po-kpi .foot {
+  margin-top: calc(10 * var(--u));
+  font-size: calc(13 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-po-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 0.95fr;
+  gap: calc(14 * var(--u));
+  margin-top: calc(14 * var(--u));
+}
+
+.ta-po-grid.equal {
+  grid-template-columns: 1fr 1fr;
+}
+
+.ta-po-panel {
+  border-radius: calc(16 * var(--u));
+  padding: calc(18 * var(--u));
+}
+
+.ta-po-title {
+  font-size: calc(19 * var(--u));
+  font-weight: 600;
+  letter-spacing: calc(-0.2 * var(--u));
+}
+
+.ta-po-meta {
+  font-size: calc(13 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-po-chart {
+  display: block;
+  width: 100%;
+  margin-top: calc(12 * var(--u));
+}
+
+.ta-po-peak {
+  fill: var(--tacyan);
+  font-size: calc(15 * var(--u));
+  font-weight: 700;
+}
+
+/* 环形图（海报规格：190 环 + 17 环宽 + 28 中心值） */
+.ta-po-donut-body {
+  display: flex;
+  align-items: center;
+  gap: calc(20 * var(--u));
+  margin-top: calc(14 * var(--u));
+}
+
+.ta-po-donut {
+  position: relative;
+  width: calc(190 * var(--u));
+  height: calc(190 * var(--u));
+  flex: none;
+}
+
+.ta-po-donut svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ta-po-donut-center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.ta-po-donut-center b {
+  font-size: calc(28 * var(--u));
+  font-weight: 700;
+  letter-spacing: calc(-0.6 * var(--u));
+}
+
+.ta-po-donut-center span {
+  font-size: calc(13 * var(--u));
+  color: var(--tamuted);
+  margin-top: calc(4 * var(--u));
+}
+
+.ta-po-legend {
+  display: grid;
+  gap: calc(10 * var(--u));
+  font-size: calc(14 * var(--u));
+  min-width: 0;
+  flex: 1;
+}
+
+.ta-po-legend .row {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  white-space: nowrap;
+}
+
+.ta-po-legend .row b {
+  margin-left: auto;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 海报表（模型/项目）：16px 行 + 5px mini 条 */
+.ta-po-table {
+  margin-top: calc(10 * var(--u));
+}
+
+.ta-po-tr {
+  display: grid;
+  grid-template-columns: 1fr calc(96 * var(--u)) calc(62 * var(--u));
+  gap: calc(10 * var(--u));
+  align-items: center;
+  padding: calc(9 * var(--u)) 0;
+  border-top: calc(1 * var(--u)) solid var(--taline);
+  font-size: calc(16 * var(--u));
+}
+
+.ta-po-th {
+  border-top: none;
+  padding-top: 0;
+  font-size: calc(13 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-po-tr .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.ta-po-name {
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  min-width: 0;
+}
+
+.ta-po-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ta-po-bar {
+  grid-column: 1 / -1;
+  height: calc(5 * var(--u));
+  border-radius: calc(2.5 * var(--u));
+  background: var(--tatrack);
+  overflow: hidden;
+  margin-top: calc(-2 * var(--u));
+}
+
+.ta-po-bar > i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #3e7df0, #65b9ff);
+  border-radius: inherit;
+}
+
+/* ── 里程碑海报（1080）── */
+
+.ta-pm-glow {
+  position: absolute;
+  top: calc(255 * var(--u));
+  right: calc(-360 * var(--u));
+  width: calc(780 * var(--u));
+  height: calc(780 * var(--u));
+  background: radial-gradient(closest-side, rgba(85, 24, 61, 0.23), rgba(85, 24, 61, 0.23) 68%, transparent 100%);
+  pointer-events: none;
+}
+
+[data-theme='light'] .ta-pm-glow {
+  background: none;
+}
+
+.ta-pm-head {
+  display: flex;
+  align-items: center;
+  gap: calc(22 * var(--u));
+  padding-bottom: calc(50 * var(--u));
+  border-bottom: calc(1.5 * var(--u)) solid var(--tacardline);
+  position: relative;
+}
+
+.ta-pm-head .ta-ps-logo {
+  width: calc(72 * var(--u));
+  height: calc(72 * var(--u));
+  border-radius: calc(21 * var(--u));
+}
+
+.ta-pm-head .ta-ps-logo svg {
+  width: calc(40 * var(--u));
+  height: calc(40 * var(--u));
+}
+
+.ta-pm-head .ta-ps-brand {
+  font-size: calc(38 * var(--u));
+  letter-spacing: calc(-1.2 * var(--u));
+}
+
+.ta-pm-tag {
+  margin-left: auto;
+  font-size: calc(16 * var(--u));
+  font-weight: 700;
+  letter-spacing: calc(2.5 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-pm-hero {
+  margin-top: calc(64 * var(--u));
+}
+
+.ta-pm-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: calc(13 * var(--u));
+  font-size: calc(18 * var(--u));
+  font-weight: 700;
+  letter-spacing: calc(2 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-pm-eyebrow i {
+  width: calc(10 * var(--u));
+  height: calc(10 * var(--u));
+  border-radius: 50%;
+  background: var(--tagreen);
+}
+
+.ta-pm-value {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  margin-top: calc(28 * var(--u));
+}
+
+.ta-pm-value .num {
+  font-size: calc(176 * var(--u));
+  font-weight: 700;
+  letter-spacing: calc(-14 * var(--u));
+  /* 负字距吃掉尾字右侧空隙的补偿（主仓库同款 Padding 14） */
+  padding-right: calc(14 * var(--u));
+  line-height: 0.9;
+}
+
+.ta-pm-value .unit {
+  font-size: calc(56 * var(--u));
+  font-weight: 600;
+  letter-spacing: calc(-1 * var(--u));
+  color: var(--tagreen);
+}
+
+.ta-pm-exact {
+  margin-top: calc(18 * var(--u));
+  font-size: calc(21 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-pm-note {
+  margin-top: calc(34 * var(--u));
+  font-size: calc(21 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-pm-note b {
+  font-weight: 600;
+  color: var(--tatext);
+}
+
+.ta-pm-note .peak {
+  font-weight: 600;
+  color: var(--tablue);
+}
+
+.ta-pm-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(18 * var(--u));
+  margin-top: calc(56 * var(--u));
+}
+
+.ta-pm-stat {
+  border-radius: calc(24 * var(--u));
+  padding: calc(32 * var(--u)) calc(36 * var(--u));
+  min-height: calc(176 * var(--u));
+}
+
+.ta-pm-stat .lbl {
+  font-size: calc(18 * var(--u));
+  font-weight: 600;
+  letter-spacing: calc(0.3 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-pm-stat .row {
+  display: flex;
+  align-items: baseline;
+  gap: calc(8 * var(--u));
+  margin-top: calc(13 * var(--u));
+}
+
+.ta-pm-stat .val {
+  font-size: calc(54 * var(--u));
+  font-weight: 700;
+  letter-spacing: calc(-2 * var(--u));
+  line-height: 1;
+}
+
+.ta-pm-stat .sub {
+  font-size: calc(21 * var(--u));
+  font-weight: 500;
+  color: var(--tamuted);
+}
+
+.ta-pm-model {
+  display: flex;
+  align-items: center;
+  gap: calc(18 * var(--u));
+  border-radius: calc(24 * var(--u));
+  padding: calc(36 * var(--u)) calc(38 * var(--u));
+  margin-top: calc(18 * var(--u));
+}
+
+.ta-pm-model .lbl {
+  font-size: calc(18 * var(--u));
+  font-weight: 600;
+  letter-spacing: calc(0.3 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-pm-model .name {
+  margin-top: calc(12 * var(--u));
+  font-size: calc(34 * var(--u));
+  font-weight: 700;
+  letter-spacing: calc(-1 * var(--u));
+}
+
+.ta-pm-model .count {
+  margin-top: calc(8 * var(--u));
+  font-size: calc(21 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-pm-badge {
+  margin-left: auto;
+  width: calc(80 * var(--u));
+  height: calc(80 * var(--u));
+  border-radius: calc(22 * var(--u));
+  background: var(--pheat-1);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+/* ── 信息卡海报（900）── */
+
+.ta-pt-head {
+  display: flex;
+  align-items: center;
+  gap: calc(14 * var(--u));
+  padding-bottom: calc(14 * var(--u));
+  border-bottom: calc(1 * var(--u)) solid var(--tacardline);
+}
+
+.ta-pt-head .ta-ps-logo {
+  width: calc(52 * var(--u));
+  height: calc(52 * var(--u));
+  border-radius: calc(13 * var(--u));
+}
+
+.ta-pt-head .ta-ps-logo svg {
+  width: calc(38 * var(--u));
+  height: calc(38 * var(--u));
+}
+
+.ta-pt-head .ta-ps-brand {
+  font-size: calc(26 * var(--u));
+  letter-spacing: calc(-0.3 * var(--u));
+}
+
+.ta-pt-date {
+  margin-top: calc(5 * var(--u));
+  font-size: calc(15 * var(--u));
+  letter-spacing: calc(0.8 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-pt-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(22 * var(--u));
+  margin-top: calc(16 * var(--u));
+}
+
+.ta-pt-kpis .lbl {
+  font-size: calc(15 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-pt-kpis .val {
+  margin-top: calc(8 * var(--u));
+  font-size: calc(42 * var(--u));
+  font-weight: 700;
+  letter-spacing: calc(-1 * var(--u));
+  line-height: 1.1;
+}
+
+.ta-pt-kpis .sub {
+  margin-top: calc(7 * var(--u));
+  font-size: calc(14 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-pt-bar {
+  display: flex;
+  height: calc(18 * var(--u));
+  border-radius: calc(9 * var(--u));
+  background: var(--tatrack);
+  overflow: hidden;
+  margin: calc(30 * var(--u)) 0 calc(16 * var(--u));
+}
+
+.ta-pt-bar > i {
+  height: 100%;
+}
+
+.ta-pt-bar > i:first-child {
+  border-radius: calc(9 * var(--u)) 0 0 calc(9 * var(--u));
+}
+
+.ta-pt-bar > i:last-child {
+  border-radius: 0 calc(9 * var(--u)) calc(9 * var(--u)) 0;
+}
+
+.ta-pt-segs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(12 * var(--u));
+}
+
+.ta-pt-seg {
+  background: var(--tapanel2);
+  border: calc(1 * var(--u)) solid var(--tacardline);
+  border-radius: calc(14 * var(--u));
+  padding: calc(16 * var(--u));
+}
+
+.ta-pt-seg .l {
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--u));
+  font-size: calc(14 * var(--u));
+}
+
+.ta-pt-seg .v {
+  margin-top: calc(10 * var(--u));
+  font-size: calc(26 * var(--u));
+  font-weight: 600;
+  letter-spacing: calc(-0.4 * var(--u));
+}
+
+.ta-pt-seg .p {
+  margin-top: calc(6 * var(--u));
+  font-size: calc(13 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-pt-divider {
+  height: calc(1 * var(--u));
+  background: var(--taline);
+  margin: calc(28 * var(--u)) 0 calc(20 * var(--u));
+}
+
+.ta-pt-sec {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: calc(6 * var(--u));
+}
+
+.ta-pt-sec .t {
+  font-size: calc(16 * var(--u));
+  font-weight: 600;
+}
+
+.ta-pt-sec .a {
+  font-size: calc(13 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-pt-row {
+  display: grid;
+  grid-template-columns: calc(48 * var(--u)) 1fr auto;
+  gap: calc(16 * var(--u));
+  align-items: center;
+  padding: calc(12 * var(--u)) 0;
+}
+
+.ta-pt-chip {
+  width: calc(48 * var(--u));
+  height: calc(48 * var(--u));
+  border-radius: calc(14 * var(--u));
+  background: var(--tapanel2);
+  border: calc(1 * var(--u)) solid var(--tacardline);
+  display: grid;
+  place-items: center;
+}
+
+.ta-pt-row .name {
+  font-size: calc(19 * var(--u));
+}
+
+.ta-pt-row .bar {
+  height: calc(5 * var(--u));
+  border-radius: calc(2.5 * var(--u));
+  background: var(--tatrack);
+  overflow: hidden;
+  margin-top: calc(7 * var(--u));
+}
+
+.ta-pt-row .bar > i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #3e7df0, #65b9ff);
+  border-radius: inherit;
+}
+
+.ta-pt-row .right {
+  text-align: right;
+}
+
+.ta-pt-row .right .v {
+  font-size: calc(18 * var(--u));
+  font-variant-numeric: tabular-nums;
+}
+
+.ta-pt-row .right .s {
+  margin-top: calc(4 * var(--u));
+  font-size: calc(14 * var(--u));
+  color: var(--tamuted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 热力图 / 节律共用（横版）：网格 + 图例 + 侧统计 ── */
+
+.ta-ph-card {
+  border-radius: calc(16 * var(--u));
+  padding: calc(18 * var(--u));
+  margin-top: calc(10 * var(--u));
+}
+
+.ta-ph-title {
+  font-size: calc(19 * var(--u));
+  font-weight: 600;
+}
+
+.ta-ph-caption {
+  margin-top: calc(6 * var(--u));
+  font-size: calc(13 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-ph-body {
+  display: flex;
+  margin-top: calc(14 * var(--u));
+}
+
+.ta-ph-gridwrap {
+  flex: none;
+}
+
+.ta-ph-months,
+.ta-ph-hours {
+  position: relative;
+  height: calc(18 * var(--u));
+  margin-left: calc(52 * var(--u));
+  font-size: calc(13 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-ph-months span {
+  position: absolute;
+  top: 0;
+}
+
+.ta-ph-rows {
+  display: grid;
+  grid-template-columns: calc(44 * var(--u)) auto;
+  gap: calc(8 * var(--u));
+}
+
+.ta-ph-wd {
+  display: grid;
+  align-content: start;
+}
+
+.ta-ph-wd span {
+  display: grid;
+  align-items: center;
+  justify-content: end;
+  text-align: right;
+  font-size: calc(13 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-ph-cells {
+  display: grid;
+}
+
+.ta-ph-cells i {
+  display: block;
+  background: var(--pheat-0);
+  border-radius: calc(4 * var(--u));
+}
+
+.ta-ph-cells i.b {
+  background: var(--pheat-blank);
+}
+
+.ta-ph-cells i.h1 { background: var(--pheat-1); }
+.ta-ph-cells i.h2 { background: var(--pheat-2); }
+.ta-ph-cells i.h3 { background: var(--pheat-3); }
+.ta-ph-cells i.h4 { background: var(--pheat-4); }
+
+.ta-ph-cells i.peak {
+  box-shadow: inset 0 0 0 calc(2 * var(--u)) var(--tatext);
+}
+
+.ta-ph-legend {
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  margin: calc(10 * var(--u)) 0 0 calc(52 * var(--u));
+  font-size: calc(14 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-ph-legend i {
+  width: calc(15 * var(--u));
+  height: calc(15 * var(--u));
+  border-radius: calc(4 * var(--u));
+}
+
+.ta-ph-stats {
+  display: grid;
+  align-content: center;
+  gap: calc(18 * var(--u));
+  margin-left: calc(24 * var(--u));
+  min-width: 0;
+}
+
+.ta-ph-stats .lbl {
+  font-size: calc(14 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-ph-stats .val {
+  margin-top: calc(4 * var(--u));
+  font-size: calc(24 * var(--u));
+  font-weight: 700;
+  letter-spacing: calc(-0.4 * var(--u));
+}
+
+/* 节律特有：小时刻度行 + 小注 + 高峰行 */
+.ta-pr-cells i {
+  border-radius: calc(6 * var(--u));
+}
+
+.ta-pr-ticks {
+  display: grid;
+  margin-left: calc(52 * var(--u));
+  margin-top: calc(4 * var(--u));
+  font-size: calc(13 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-pr-ticks span {
+  grid-column: var(--col);
+  white-space: nowrap;
+}
+
+.ta-pr-meta {
+  margin: calc(10 * var(--u)) 0 0 calc(52 * var(--u));
+  font-size: calc(13 * var(--u));
+  color: var(--tamuted);
+}
+
+.ta-pr-peak {
+  margin: calc(6 * var(--u)) 0 0 calc(52 * var(--u));
+  font-size: calc(15 * var(--u));
+  font-weight: 600;
+}
+
+/* 横版海报的紧凑页头（热力/节律：logo 58 / 字标 34） */
+.ta-ps-head.compact {
+  gap: calc(14 * var(--u));
+  padding-bottom: calc(10 * var(--u));
+}
+
+.ta-ps-head.compact .ta-ps-logo {
+  width: calc(58 * var(--u));
+  height: calc(58 * var(--u));
+  border-radius: calc(15 * var(--u));
+}
+
+.ta-ps-head.compact .ta-ps-logo svg {
+  width: calc(41 * var(--u));
+  height: calc(41 * var(--u));
+}
+
+.ta-ps-head.compact .ta-ps-brand {
+  font-size: calc(34 * var(--u));
+}
+
+/* 海报内 Mark 徽标按 --u 缩放（CSS 覆盖 SVG 呈现属性；站内 Mark 默认定 px，视图复刻同款） */
+.ta-pt-chip > svg {
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+}
+
+.ta-po-name > svg {
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+}
+
+.ta-pm-badge > svg {
+  width: calc(42 * var(--u));
+  height: calc(42 * var(--u));
+}
+
+/* 里程碑页头的范围行 19px（印刷规格大于共用头的 17px） */
+.ta-pm-head .ta-ps-range {
+  font-size: calc(19 * var(--u));
+}

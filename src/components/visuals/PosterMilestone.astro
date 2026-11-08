@@ -1,0 +1,94 @@
+---
+/**
+ * 里程碑海报复刻（v0.5.0 SharePosterView MilestoneRoot，1080 竖版）。
+ * Wrapped 式大数字叙事：页头（右「用量报告」签）→ 英雄区（绿点 eyebrow + 176px 锁定值
+ * 负字距尾部补偿 + 绿色单位中置 + 精确行 + 彩色 note 行）→ 统计两卡 → 最常用模型卡
+ * （右 80px 徽标，绿底 AppPosterHeat1 档）→ 右上径向辉光（日间恒透明，修订九/十）。
+ * 数据：PvData 30 天窗口（designWidth.poster-milestone）。
+ */
+import { ui, type VisualLocale } from '../../i18n/ui';
+import { posterMeta, posterModels, fmtCompact, fmtN0, fmtPct1 } from '../../data/app-demo';
+import Mark from './Mark.astro';
+
+interface Props {
+  locale: VisualLocale;
+}
+const { locale } = Astro.props;
+const t = ui[locale].app;
+
+const f = (s: string, ...args: (string | number)[]) => s.replace(/\{(\d+)\}/g, (_, i) => String(args[Number(i)]));
+
+/* 英雄锁定值：尾数 + 单位拆分（SplitCompactUnit：'2.1亿' → '2.1' + '亿'，'209.9M' → '209.9' + 'M'） */
+const compact = fmtCompact(posterMeta.total, locale);
+const split = compact.match(/^([\d.,]+)\s*(.*)$/)!;
+const mantissa = split[1];
+const unit = split[2];
+
+const topModel = posterModels[0];
+const topShare = fmtPct1(topModel.total / posterMeta.total);
+---
+
+<div class="tapp-frame">
+  <div class="tapp" style="--dw:1080">
+  <div class="ta-poster">
+    <div class="ta-pm-glow"></div>
+
+    <div class="ta-pm-head">
+      <span class="ta-ps-logo">
+        <svg viewBox="0 0 1024 1024" aria-hidden="true">
+          <rect width="1024" height="1024" rx="239" fill="#14263f"></rect>
+          <rect x="177" y="530" width="170" height="290" rx="85" fill="#1d9e79"></rect>
+          <rect x="427" y="365" width="170" height="455" rx="85" fill="#27c496"></rect>
+          <rect x="677" y="200" width="170" height="620" rx="85" fill="#38d6a4"></rect>
+        </svg>
+      </span>
+      <div>
+        <div class="ta-ps-brand">Tokenmetry</div>
+        <div class="ta-ps-range">{posterMeta.start} — {posterMeta.end} · {f(t.dayCountFormat, posterMeta.activeDays)}</div>
+      </div>
+      <span class="ta-pm-tag">{t.usageReport}</span>
+    </div>
+
+    <div class="ta-pm-hero">
+      <div class="ta-pm-eyebrow"><i></i>{t.kpiTotalTokens}</div>
+      <div class="ta-pm-value">
+        <span class="num">{mantissa}</span>
+        {unit && <span class="unit">{unit}</span>}
+      </div>
+      <div class="ta-pm-exact">{f(t.milestoneExactFormat, fmtN0(posterMeta.total))}</div>
+      <div class="ta-pm-note">
+        {t.kpiPeakDay} · <b>{posterMeta.peakDay}</b>
+        <span class="peak">&nbsp;/ {fmtCompact(posterMeta.peakTokens, locale)}</span>
+        &nbsp;· {t.milestoneStreak} · <b>{f(t.milestoneStreakFormat, posterMeta.streakDays)}</b>
+      </div>
+    </div>
+
+    <div class="ta-pm-stats">
+      <div class="ta-card ta-pm-stat">
+        <div class="lbl">{t.kpiActiveDays}</div>
+        <div class="row">
+          <span class="val">{posterMeta.activeDays}</span>
+          <span class="sub">/ {posterMeta.days}</span>
+        </div>
+      </div>
+      <div class="ta-card ta-pm-stat">
+        <div class="lbl">{t.kpiSessions}</div>
+        <div class="row">
+          <span class="val">{posterMeta.sessions}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ta-card ta-pm-model">
+      <div>
+        <div class="lbl">{t.milestoneTopModel}</div>
+        <div class="name">{topModel.key}</div>
+        <div class="count">{f(t.milestoneModelCountFormat, fmtCompact(topModel.total, locale), topShare)}</div>
+      </div>
+      <span class="ta-pm-badge">
+        <Mark kind={topModel.logo} size={42} />
+      </span>
+    </div>
+  </div>
+</div>
+</div>

@@ -182,6 +182,12 @@ const dict: Omit<Dict, 'app'> = {
     ],
     shotAlt: 'Popover du tray Tokenmetry : KPIs tokens du jour, coût estimé et cache-hit, répartition entrée/sortie/cache et agents principaux',
   },
+  posters: {
+    title: 'Des affiches en un clic',
+    subtitle: 'Cinq styles imprimables transforment votre usage en une seule image à partager : vue d’ensemble, jalons, fiche d’informations, carte de chaleur d’activité et rythme d’utilisation.',
+    note: 'Chaque style est généré dans l’app pour la période choisie, en version sombre ou claire, prêt à copier ou à enregistrer en PNG.',
+  },
+
   sources: {
     title: '20 sources d’agents, en lecture seule',
     subtitle: 'Tout en accès lecture seule (parsing de JSONL/JSON en flux ou connexions SQLite en lecture seule), détection automatique sans configuration, répertoires de données remplaçables par variables d’environnement.',
