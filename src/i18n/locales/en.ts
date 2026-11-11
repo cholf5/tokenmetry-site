@@ -20,12 +20,25 @@ const dict: Dict = {
     langAria: 'Change language',
     themeAria: 'Toggle color theme',
   },
+  /** Platform direct-download labels (L14): the primary button text is rewritten by the
+   * platform-detect script in Layout.astro. Platform and architecture names stay as-is. */
+  download: {
+    forWindows: 'Download for Windows',
+    forMac: 'Download for macOS',
+    forLinux: 'Download for Linux',
+    other: 'Other platforms',
+    windowsSetup: 'Windows installer (.exe)',
+    windowsPortable: 'Windows portable (.zip)',
+    macArm: 'macOS (Apple Silicon)',
+    macIntel: 'macOS (Intel)',
+    linux: 'Linux (x64)',
+    all: 'All releases & checksums',
+  },
   hero: {
     title: 'Open it and know',
     titleLine2: 'what your AI coding costs',
     subtitle:
       'Reads the local logs of Claude Code, Codex, ZCode, Cindy and 20 agents total — read-only, incrementally indexed into SQLite, rolled up into a fixed set of views chosen for you. Local-first, reconcilable.',
-    download: 'Get it from Releases',
     github: 'GitHub',
     badges: [
       { value: '20', label: 'agent sources, read-only' },
@@ -240,7 +253,6 @@ const dict: Dict = {
     subtitle: 'AGPL-3.0-or-later (brand name and logo not covered). The source is the product — clone and run.',
     runTitle: 'Run from source (alternative)',
     run: ['git clone https://github.com/cholf5/tokenmetry.git', 'cd tokenmetry', 'dotnet run --project src/Tokenmetry.App'],
-    download: 'Download from Releases',
     github: 'View on GitHub',
     note: 'Platform packages are built by tag-triggered CI and available on Releases; you can also run from source. Prerequisites: .NET 10 SDK and local logs from any supported agent.',
   },

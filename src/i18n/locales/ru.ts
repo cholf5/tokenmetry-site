@@ -17,12 +17,25 @@ const dict: Omit<Dict, 'app'> = {
     langAria: 'Сменить язык',
     themeAria: 'Переключить тему',
   },
+  /** Прямые ссылки на платформы (L14): текст основной кнопки подменяет
+   * скрипт определения платформы в Layout.astro. */
+  download: {
+    forWindows: 'Скачать для Windows',
+    forMac: 'Скачать для macOS',
+    forLinux: 'Скачать для Linux',
+    other: 'Другие платформы',
+    windowsSetup: 'Установщик Windows (.exe)',
+    windowsPortable: 'Портативная сборка Windows (.zip)',
+    macArm: 'macOS (Apple Silicon)',
+    macIntel: 'macOS (Intel)',
+    linux: 'Linux (x64)',
+    all: 'Все версии и контрольные суммы',
+  },
   hero: {
     title: 'Откройте — и сразу видно,',
     titleLine2: 'во что обходится AI-кодинг',
     subtitle:
       'Читает локальные логи Claude Code, Codex, ZCode, Cindy и других агентов (всего 20) — только чтение, инкрементально складывает в SQLite, собирает в фиксированный набор видов, подобранных за вас. Всё локально, всё сверяется.',
-    download: 'Скачать с Releases',
     github: 'GitHub',
     badges: [
       { value: '20', label: 'источников, только чтение' },
@@ -236,7 +249,6 @@ const dict: Omit<Dict, 'app'> = {
     subtitle: 'AGPL-3.0-or-later (бренд и логотип не входят в лицензию). Исходники — это продукт: клонируйте и запускайте.',
     runTitle: 'Из исходников (альтернативный способ)',
     run: ['git clone https://github.com/cholf5/tokenmetry.git', 'cd tokenmetry', 'dotnet run --project src/Tokenmetry.App'],
-    download: 'Скачать с Releases',
     github: 'Открыть на GitHub',
     note: 'Пакеты для трёх платформ собирает CI по тегу версии; они доступны в Releases. Можно запустить и из исходников. Нужно: .NET 10 SDK и локальные логи любого поддерживаемого агента.',
   },

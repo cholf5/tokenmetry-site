@@ -1,0 +1,176 @@
+---
+/**
+ * 下载 CTA 组（Hero / Outro 共用）：主按钮 + 「其他平台」菜单 + GitHub 次按钮。
+ *
+ * 直链策略（L14）：主按钮的 href 默认指向 Windows 安装器，保证无 JS 也可用；
+ * Layout.astro 的平台检测脚本按访客系统/架构改写 href 与文案。菜单始终列出全部包，
+ * 任何访客都能手动改选——自动检测失败（如 Safari 无法报架构）也不会卡住。
+ */
+import { site } from '../config/site';
+import { ui, type Locale } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  /** GitHub 次按钮文案（Hero 与 Outro 措辞不同，由调用方传入） */
+  githubLabel: string;
+  /** 横向对齐：Hero 居中，Outro 左对齐 */
+  align?: 'start' | 'center';
+}
+const { locale, githubLabel, align = 'start' } = Astro.props;
+const t = ui[locale];
+const d = t.download;
+
+/** 菜单项顺序：Windows 两类 → macOS 两架构 → Linux，与主按钮的兜底平台一致 */
+const options = [
+  { href: site.downloads.windows, label: d.windowsSetup },
+  { href: site.downloads.windowsPortable, label: d.windowsPortable },
+  { href: site.downloads.macArm, label: d.macArm },
+  { href: site.downloads.macIntel, label: d.macIntel },
+  { href: site.downloads.linux, label: d.linux },
+];
+---
+
+<div class={`ctas ctas-${align}`}>
+  <a
+    class="btn btn-primary btn-lg"
+    data-dl-main
+    href={site.downloads.windows}
+    target="_blank"
+    rel="noopener"
+  >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3.5v12M6.5 10.5 12 16l5.5-5.5M4.5 19.5h15"></path>
+    </svg>
+    <span data-dl-text>{d.forWindows}</span>
+  </a>
+
+  <details class="dl" data-menu>
+    <summary class="btn btn-ghost btn-lg">{d.other}</summary>
+    <div class="dl-menu">
+      {options.map((o) => (
+        <a href={o.href} target="_blank" rel="noopener">{o.label}</a>
+      ))}
+      <div class="sep" role="presentation"></div>
+      <a class="all" href={site.releases} target="_blank" rel="noopener">{d.all}</a>
+    </div>
+  </details>
+
+  <a class="btn btn-ghost btn-lg" href={site.repo} target="_blank" rel="noopener">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 .5C5.65.5.5 5.65.5 12c0 4.08 2.63 7.54 6.29 8.76.46.08.63-.2.63-.44v-1.7c-2.55.56-3.09-1.23-3.09-1.23-.42-1.06-1.02-1.34-1.02-1.34-.83-.57.06-.56.06-.56.92.06 1.4.94 1.4.94.82 1.4 2.14 1 2.66.76.08-.6.32-1 .58-1.23-2.01-.23-4.13-1.01-4.13-4.48 0-.99.35-1.8.93-2.44-.09-.23-.4-1.15.09-2.4 0 0 .76-.24 2.48.93a8.6 8.6 0 0 1 4.52 0c1.72-1.17 2.47-.93 2.47-.93.5 1.25.19 2.17.1 2.4.58.64.93 1.45.93 2.44 0 3.48-2.13 4.25-4.15 4.47.33.28.62.84.62 1.7v2.51c0 .24.17.53.64.44A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"></path>
+    </svg>
+    {githubLabel}
+  </a>
+</div>
+
+<style>
+  .ctas {
+    margin-top: 26px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .ctas-center {
+    justify-content: center;
+  }
+
+  .dl {
+    position: relative;
+  }
+
+  .dl summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .dl summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .dl summary::after {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin-top: -3px;
+    border-right: 1.6px solid currentColor;
+    border-bottom: 1.6px solid currentColor;
+    transform: rotate(45deg);
+    opacity: 0.7;
+  }
+
+  .dl[open] summary::after {
+    margin-top: 2px;
+    transform: rotate(-135deg);
+  }
+
+  .dl-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 30;
+    min-width: 240px;
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    box-shadow: 0 16px 40px rgba(2, 8, 20, 0.35);
+    display: flex;
+    flex-direction: column;
+  }
+
+  :global([data-theme='light']) .dl-menu {
+    box-shadow: 0 12px 32px rgba(30, 50, 90, 0.22);
+  }
+
+  .dl-menu a {
+    display: block;
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .dl-menu a:hover {
+    color: var(--text);
+    background: var(--panel-2);
+    text-decoration: none;
+  }
+
+  .dl-menu a.all {
+    color: var(--muted);
+  }
+
+  .dl-menu .sep {
+    height: 1px;
+    margin: 5px 7px;
+    background: var(--line-soft);
+  }
+
+  @media (max-width: 560px) {
+    .ctas {
+      gap: 10px;
+    }
+
+    .ctas > .btn,
+    .ctas > .dl {
+      width: 100%;
+    }
+
+    .dl summary {
+      justify-content: center;
+    }
+
+    .dl-menu {
+      min-width: 0;
+      width: 100%;
+    }
+  }
+</style>

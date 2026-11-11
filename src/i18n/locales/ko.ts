@@ -20,12 +20,25 @@ const dict: Omit<Dict, 'app'> = {
     langAria: '언어 변경',
     themeAria: '테마 전환',
   },
+  /** 플랫폼 직링크 다운로드(L14): 주 버튼 문구는 Layout.astro의
+   * 플랫폼 감지 스크립트가 바꿔 줍니다. */
+  download: {
+    forWindows: 'Windows용 다운로드',
+    forMac: 'macOS용 다운로드',
+    forLinux: 'Linux용 다운로드',
+    other: '다른 플랫폼',
+    windowsSetup: 'Windows 설치 프로그램(.exe)',
+    windowsPortable: 'Windows 포터블(.zip)',
+    macArm: 'macOS(Apple Silicon)',
+    macIntel: 'macOS(Intel)',
+    linux: 'Linux(x64)',
+    all: '모든 버전 및 체크섬',
+  },
   hero: {
     title: '열자마자 보입니다,',
     titleLine2: 'AI 코딩에 들어간 비용',
     subtitle:
       'Claude Code, Codex, ZCode, Cindy 등 20개 Agent가 흩어 둔 로컬 로그를 읽기 전용으로 직접 읽고, SQLite에 증분 기록하며, 여러분 대신 골라 둔 고정 뷰로 집계합니다. 로컬 퍼스트, 대조 가능.',
-    download: 'Releases에서 받기',
     github: 'GitHub',
     badges: [
       { value: '20', label: '개 데이터 소스 읽기 전용 직접 읽기' },
@@ -240,7 +253,6 @@ const dict: Omit<Dict, 'app'> = {
     subtitle: 'AGPL-3.0-or-later (브랜드명과 로고는 제외). 소스가 곧 제품 — 클론해서 바로 실행하세요.',
     runTitle: '소스에서 실행 (대체 방식)',
     run: ['git clone https://github.com/cholf5/tokenmetry.git', 'cd tokenmetry', 'dotnet run --project src/Tokenmetry.App'],
-    download: 'Releases에서 다운로드',
     github: 'GitHub에서 보기',
     note: '3개 플랫폼 설치 패키지는 태그 기반 CI가 만들며 Releases에서 내려받을 수 있습니다. 소스 실행도 가능합니다. 사전 요건: .NET 10 SDK와 지원 Agent 중 하나의 로컬 로그.',
   },

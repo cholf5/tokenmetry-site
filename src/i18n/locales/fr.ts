@@ -20,12 +20,25 @@ const dict: Omit<Dict, 'app'> = {
     langAria: 'Changer de langue',
     themeAria: 'Basculer le thème',
   },
+  /** Téléchargements directs par plateforme (L14) : le libellé du bouton principal
+   * est remplacé par le script de détection de plateforme de Layout.astro. */
+  download: {
+    forWindows: 'Télécharger pour Windows',
+    forMac: 'Télécharger pour macOS',
+    forLinux: 'Télécharger pour Linux',
+    other: 'Autres plateformes',
+    windowsSetup: 'Programme d’installation Windows (.exe)',
+    windowsPortable: 'Windows portable (.zip)',
+    macArm: 'macOS (Apple Silicon)',
+    macIntel: 'macOS (Intel)',
+    linux: 'Linux (x64)',
+    all: 'Toutes les versions et sommes de contrôle',
+  },
   hero: {
     title: 'Ouvrez et sachez',
     titleLine2: 'ce que coûte votre codage IA',
     subtitle:
       'Lit les journaux locaux de Claude Code, Codex, ZCode, Cindy et 20 agents au total — en lecture seule, indexés de façon incrémentale dans SQLite, consolidés en un jeu de vues fixes choisi pour vous. Local-first, réconciliable.',
-    download: 'Récupérez-le via Releases',
     github: 'GitHub',
     badges: [
       { value: '20', label: 'sources d’agents, en lecture seule' },
@@ -240,7 +253,6 @@ const dict: Omit<Dict, 'app'> = {
     subtitle: 'AGPL-3.0-or-later (le nom de marque et le logo ne sont pas couverts). La source est le produit — clonez et lancez.',
     runTitle: 'Lancer depuis les sources (alternative)',
     run: ['git clone https://github.com/cholf5/tokenmetry.git', 'cd tokenmetry', 'dotnet run --project src/Tokenmetry.App'],
-    download: 'Télécharger via Releases',
     github: 'Voir sur GitHub',
     note: 'Les paquets par plateforme sont produits par une CI déclenchée par tag et sont disponibles sur Releases ; le lancement depuis les sources reste possible. Prérequis : SDK .NET 10 et journaux locaux d’un agent pris en charge.',
   },

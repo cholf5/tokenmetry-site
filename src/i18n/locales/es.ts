@@ -20,12 +20,25 @@ const dict: Omit<Dict, 'app'> = {
     langAria: 'Cambiar idioma',
     themeAria: 'Cambiar tema',
   },
+  /** Descargas directas por plataforma (L14): el texto del botón principal lo
+   * reescribe el script de detección de plataforma de Layout.astro. */
+  download: {
+    forWindows: 'Descargar para Windows',
+    forMac: 'Descargar para macOS',
+    forLinux: 'Descargar para Linux',
+    other: 'Otras plataformas',
+    windowsSetup: 'Instalador de Windows (.exe)',
+    windowsPortable: 'Windows portátil (.zip)',
+    macArm: 'macOS (Apple Silicon)',
+    macIntel: 'macOS (Intel)',
+    linux: 'Linux (x64)',
+    all: 'Todas las versiones y sumas de verificación',
+  },
   hero: {
     title: 'Ábrelo y sabrás',
     titleLine2: 'cuánto cuesta tu programación con IA',
     subtitle:
       'Lee los registros locales de Claude Code, Codex, ZCode, Cindy y 20 agentes en total — de solo lectura, indexados incrementalmente en SQLite, consolidados en un conjunto fijo de vistas elegidas por ti. Local-first, conciliable.',
-    download: 'Descárgalo de Releases',
     github: 'GitHub',
     badges: [
       { value: '20', label: 'fuentes de agentes, solo lectura' },
@@ -240,7 +253,6 @@ const dict: Omit<Dict, 'app'> = {
     subtitle: 'AGPL-3.0-or-later (el nombre de marca y el logo no están cubiertos). El código es el producto — clona y ejecuta.',
     runTitle: 'Ejecutar desde el código (alternativa)',
     run: ['git clone https://github.com/cholf5/tokenmetry.git', 'cd tokenmetry', 'dotnet run --project src/Tokenmetry.App'],
-    download: 'Descargar de Releases',
     github: 'Ver en GitHub',
     note: 'Los paquetes para cada plataforma los genera un CI activado por etiqueta y están disponibles en Releases; también puedes ejecutar desde el código. Requisitos: SDK de .NET 10 y registros locales de cualquier agente compatible.',
   },

@@ -20,12 +20,25 @@ const dict: Omit<Dict, 'app'> = {
     langAria: '言語を変更',
     themeAria: 'テーマを切り替え',
   },
+  /** プラットフォーム直リンクダウンロード（L14）：主ボタンの文言は
+   * Layout.astro のプラットフォーム検出スクリプトが書き換える。 */
+  download: {
+    forWindows: 'Windows 版をダウンロード',
+    forMac: 'macOS 版をダウンロード',
+    forLinux: 'Linux 版をダウンロード',
+    other: 'その他のプラットフォーム',
+    windowsSetup: 'Windows インストーラー（.exe）',
+    windowsPortable: 'Windows ポータブル版（.zip）',
+    macArm: 'macOS（Apple Silicon）',
+    macIntel: 'macOS（Intel）',
+    linux: 'Linux（x64）',
+    all: 'すべてのバージョンとチェックサム',
+  },
   hero: {
     title: '開けばわかる、',
     titleLine2: 'AI コーディングにかかった費用',
     subtitle:
       'Claude Code、Codex、ZCode、Cindy など 20 の Agent がローカルに散らばるログを読み取り専用で直接読み込み、SQLite へ増分取り込み、あなたの代わりに選び抜かれた固定ビューに集約します。ローカルファースト、照合可能。',
-    download: 'Releases から入手',
     github: 'GitHub',
     badges: [
       { value: '20', label: 'のデータソースを読み取り専用で直接解析' },
@@ -240,7 +253,6 @@ const dict: Omit<Dict, 'app'> = {
     subtitle: 'AGPL-3.0-or-later（ブランド名とロゴは対象外）。ソースこそがプロダクト——clone してすぐ動かせます。',
     runTitle: 'ソースからの実行（代替手段）',
     run: ['git clone https://github.com/cholf5/tokenmetry.git', 'cd tokenmetry', 'dotnet run --project src/Tokenmetry.App'],
-    download: 'Releases からダウンロード',
     github: 'GitHub で見る',
     note: '3 プラットフォームのインストーラーはタグ起点の CI が生成し、Releases からダウンロードできます。ソースからの実行も可能です。前提：.NET 10 SDK とサポート対象 Agent のローカルログ。',
   },

@@ -23,12 +23,27 @@ const dict = {
     langAria: '切换语言',
     themeAria: '切换深浅主题',
   },
+  /**
+   * 平台直链下载（L14）：主按钮文案按访问者系统改写，见 Layout.astro 的平台检测脚本。
+   * 平台名（Windows / macOS / Linux / Apple Silicon / Intel / x64）是品牌与架构名，不翻译。
+   */
+  download: {
+    forWindows: '下载 Windows 版',
+    forMac: '下载 macOS 版',
+    forLinux: '下载 Linux 版',
+    other: '其他平台',
+    windowsSetup: 'Windows 安装器（.exe）',
+    windowsPortable: 'Windows 免安装包（.zip）',
+    macArm: 'macOS（Apple Silicon）',
+    macIntel: 'macOS（Intel）',
+    linux: 'Linux（x64）',
+    all: '全部版本与校验和',
+  },
   hero: {
     title: '打开就知道，',
     titleLine2: 'AI 编程花了多少钱',
     subtitle:
       '把 Claude Code、Codex、ZCode、Cindy……20 个 Agent 散落本地的日志只读直读，增量落进 SQLite，聚成一套替你选好的固定视图。本地优先，可对账。',
-    download: '从 Releases 下载',
     github: 'GitHub',
     badges: [
       { value: '20', label: '个数据源只读直读' },
@@ -243,7 +258,6 @@ const dict = {
     subtitle: 'AGPL-3.0-or-later（品牌名与图标不在授权内）。源码即产品，克隆下来就能跑。',
     runTitle: '从源码运行（备选方式）',
     run: ['git clone https://github.com/cholf5/tokenmetry.git', 'cd tokenmetry', 'dotnet run --project src/Tokenmetry.App'],
-    download: '从 Releases 下载',
     github: '在 GitHub 查看',
     note: '三平台安装包由版本 tag 触发 CI 产出，可从 Releases 下载；也可以从源码运行，前提：本机装有 .NET 10 SDK 与任一受支持 Agent 的本地日志。',
   },
