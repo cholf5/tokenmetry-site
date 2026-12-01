@@ -16,19 +16,18 @@ export const site = {
   /** 全量版本页 = GitHub Releases（PRD §2）；各平台直链见 downloads，此页降为次要入口 */
   releases: `${REPO_BASE}/releases`,
   /**
-   * 平台直链下载（L14）：主仓库 CI 在 release 时额外上传一份「固定文件名」别名
-   * （.github/workflows/ci.yml 的 Generate stable-name aliases 步骤），因此
-   * latest/download/<固定名> 永久有效，站点无需在运行时解析 tag，仍是纯静态。
-   *
-   * 注意：带版本号的原名是应用内自动更新器（UpdateAssets.cs）的硬契约，不可改动；
-   * 别名只是官网手点入口。平台/架构/打包方式变动时，此表与 CI 别名步骤同步改。
+   * 平台直链下载（L14）：主仓库 Release 资产名本身不带版本号（RID 命名），
+   * 因此 latest/download/<资产名> 永久有效，站点无需在运行时解析 tag，仍是纯静态。
+   * 资产名是主仓库打包产物与应用内更新器（UpdateAssets.cs）的硬契约，
+   * 平台/架构/打包方式变动时，此表与主仓库打包流程同步改——
+   * latest/download/ 对不存在的文件名不会回落，写错就是 404。
    */
   downloads: {
     /** 无 JS 兜底与绝对主力平台：Windows 安装器（双击即装，17MB；zip 有 71MB） */
-    windows: `${LATEST}Tokenmetry-windows-x64-setup.exe`,
-    windowsPortable: `${LATEST}Tokenmetry-windows-x64.zip`,
-    macArm: `${LATEST}Tokenmetry-macos-arm64.zip`,
-    macIntel: `${LATEST}Tokenmetry-macos-x64.zip`,
+    windows: `${LATEST}Tokenmetry-win-x64-setup.exe`,
+    windowsPortable: `${LATEST}Tokenmetry-win-x64.zip`,
+    macArm: `${LATEST}Tokenmetry-osx-arm64.zip`,
+    macIntel: `${LATEST}Tokenmetry-osx-x64.zip`,
     linux: `${LATEST}Tokenmetry-linux-x64.zip`,
   },
   license: 'https://github.com/cholf5/tokenmetry/blob/main/LICENSE',

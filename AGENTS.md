@@ -18,7 +18,7 @@ pnpm icons           # 重新烘焙站点图标（public/favicon-{16,32}.png、a
 
 ## 结构与分层
 
-- `src/config/site.ts` — **所有外部链接与站点常量集中于此**，组件不得硬编码 URL（sourceCount=20、viewCount=9 等数字以主仓库为准）。含 `downloads`：五平台直链（`releases/latest/download/<固定名>`），主按钮默认指向 Windows 安装器，其余入口见 `DownloadCtas.astro`。
+- `src/config/site.ts` — **所有外部链接与站点常量集中于此**，组件不得硬编码 URL（sourceCount=20、viewCount=9 等数字以主仓库为准）。含 `downloads`：五平台直链（`releases/latest/download/<资产名>`，资产名不带版本号），主按钮默认指向 Windows 安装器，其余入口见 `DownloadCtas.astro`。
 - `src/i18n/ui.ts` — i18n 聚合层：`Locale` 联合类型（10 语）、`LANGUAGES` 语种元数据（URL 前缀 / hreflang 标签 / og:locale / 语言本名 / 移动端短码）、`defaultLocale='en'`、`visualLocale()` 映射。组件统一接收 `locale` prop 从 `ui[locale]` 取文案。
 - `src/i18n/locales/{locale}.ts` — 字典本体，结构以 zh.ts 为基准逐 key 对齐（`pnpm locales:check` 校验）；zh/en 含 `app` 段，其余语种为 `Omit<Dict, 'app'>`。
 - `src/layouts/Layout.astro` — SEO / canonical / hreflang / OG meta + 主题系统 + 首访语言协商 + 交互委托脚本。
@@ -42,7 +42,7 @@ pnpm icons           # 重新烘焙站点图标（public/favicon-{16,32}.png、a
 
 ## 已知坑
 
-- **下载直链依赖主仓库的固定名别名资产**：`site.downloads` 用的是 `releases/latest/download/<固定名>`（`Tokenmetry-windows-x64-setup.exe` 等），GitHub 该端点要求文件名字面固定，而主仓库资产名带版本号（`Tokenmetry-0.5.0-win-x64-setup.exe`）。固定名副本由主仓库 `.github/workflows/ci.yml` 的 `Generate stable-name aliases` 步骤在 release 时 cp 后一并上传。**带版本号的原名不可改**：应用内更新器 `UpdateAssets.cs` 按确切名称下载、sha256 sidecar 名也随之派生，改名会废掉所有已安装客户端的自动更新。新增平台/架构或改打包方式时，`site.downloads` 与那个 CI 步骤必须同步改，否则按钮直接 404（`latest/download/` 对不存在的文件名不会回落）。
+- **下载直链依赖主仓库 Release 资产名的稳定**：`site.downloads` 用 `releases/latest/download/<资产名>`（`Tokenmetry-win-x64-setup.exe` 等）。主仓库 b16d564 起 Release 资产名去掉版本号、改用 RID 命名（win-x64 / osx-arm64 / osx-x64），官网专用的固定名别名副本也不再上传——`latest/download/` 直接指向同名资产。资产名同时是应用内更新器（`UpdateAssets.cs`）的硬契约，改名会废掉已安装客户端的自动更新。新增平台/架构或改打包方式时，`site.downloads` 与主仓库打包产物名必须同步改，否则按钮直接 404（`latest/download/` 对不存在的文件名不会回落）。
 - **数据源口径以主仓库采集管道注册表为准**：当前 20 源（19 个原适配器 + Cindy），`SourcesWall` 的计数读 `site.sourceCount`，不再写字面量。Cindy 的口径（只接 Pi runtime、Claude Code / Codex 当 runtime 时仍归各自 Agent、网关回填的 0 成本按未计价、文件级归属仲裁不双算）写在 `sources.note`，改这段文案前先核对主仓库 `src/Tokenmetry.Infrastructure/Cindy/` 与 `LocalIngestionDataSource.ApplyFileOwnership`；主仓库 README 尚未列 Cindy，别再拿 README 的「19 源」当依据。
 - `src/components/visuals/` 复刻的锚定数据是主仓库 `SiteShotsTests.SiteData`（截图渲染日 2026-10-25：星期分布、最活跃日 2026-10-22 等相对量都锚定该日）；总览为真机手记（35.22亿 / $137.49 / 432 会话，zh「最近更新 19:39」、en「19:44」）。改数字先对 SiteData，别凭印象。
 - 海报复刻（`Poster*.astro`）的锚定数据是主仓库 `PromoShotsTests.PvData`（固定窗口 2026-10-09..11-07，峰值日 10-22 对齐上一条锚定；数据常量在 `src/data/app-demo.ts` 的 `poster*` 段，整数经 IEEE754 `(long)` 截断与 PV 海报逐字一致）。产品海报改版需同步复刻组件与这批常量；热力/节律色阶档位是 `SharePosterHeatmap.LevelFor` 的秩均分逻辑，别手改档位。
